@@ -1,12 +1,25 @@
+import { useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Home, Activity, LayoutGrid, Plus, Users, KeyRound, Columns3, ScanSearch, FileSearch, ListTodo, User } from "lucide-react";
+import {
+  ShoppingCart,
+  LayoutGrid,
+  ScanSearch,
+  Settings,
+  ChevronDown,
+  ChevronsLeft,
+  ChevronsRight,
+  Home,
+  Activity,
+  Plus,
+  ListTodo,
+  Columns3,
+  FileSearch,
+  Users,
+  KeyRound,
+} from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
   SidebarFooter,
   SidebarMenu,
   SidebarMenuButton,
@@ -16,110 +29,199 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
 
+interface NavChild {
+  title: string;
+  url: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  show: boolean;
+}
+
+interface NavSection {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  items: NavChild[];
+}
+
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, toggleSidebar } = useSidebar();
   const collapsed = state === "collapsed";
   const { pathname } = useLocation();
-  const { isStaff, isAdmin, profile } = useAuth();
+  const { isStaff, isAdmin } = useAuth();
 
-  const main = [
-    { title: "Início", url: "/", icon: Home, show: true },
-    { title: "Operações", url: "/operacoes", icon: Activity, show: true },
-    { title: "Painel", url: "/painel", icon: LayoutGrid, show: isStaff },
-    { title: "Workspace", url: "/workspace", icon: Columns3, show: isStaff },
-    { title: "Cotação Inteligente", url: "/cotacao-inteligente", icon: FileSearch, show: isStaff },
-    { title: "Auditoria", url: "/auditoria", icon: ScanSearch, show: isStaff },
-    { title: "Tasks", url: "/tasks", icon: ListTodo, show: true },
-    { title: "Nova requisição", url: "/requisicao", icon: Plus, show: true },
-  ].filter((i) => i.show);
+  const sections: NavSection[] = [
+    {
+      id: "compras",
+      label: "Compras",
+      icon: ShoppingCart,
+      items: [
+        { title: "Início", url: "/", icon: Home, show: true },
+        { title: "Operações", url: "/operacoes", icon: Activity, show: true },
+        { title: "Nova requisição", url: "/requisicao", icon: Plus, show: true },
+        { title: "Tasks", url: "/tasks", icon: ListTodo, show: true },
+      ].filter((i) => i.show),
+    },
+    {
+      id: "gestao",
+      label: "Gestão",
+      icon: LayoutGrid,
+      items: [
+        { title: "Painel", url: "/painel", icon: LayoutGrid, show: isStaff },
+        { title: "Workspace", url: "/workspace", icon: Columns3, show: isStaff },
+      ].filter((i) => i.show),
+    },
+    {
+      id: "inteligencia",
+      label: "Inteligência",
+      icon: ScanSearch,
+      items: [
+        { title: "Cotação Inteligente", url: "/cotacao-inteligente", icon: FileSearch, show: isStaff },
+        { title: "Auditoria", url: "/auditoria", icon: ScanSearch, show: isStaff },
+      ].filter((i) => i.show),
+    },
+    {
+      id: "conta",
+      label: "Conta",
+      icon: Settings,
+      items: [
+        { title: "Usuários", url: "/usuarios", icon: Users, show: isAdmin },
+        { title: "Alterar senha", url: "/alterar-senha", icon: KeyRound, show: true },
+      ].filter((i) => i.show),
+    },
+  ].filter((s) => s.items.length > 0);
 
-  const account = [
-    { title: "Usuários", url: "/usuarios", icon: Users, show: isAdmin },
-    { title: "Alterar senha", url: "/alterar-senha", icon: KeyRound, show: true },
-  ].filter((i) => i.show);
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    compras: true,
+    gestao: true,
+    inteligencia: true,
+    conta: false,
+  });
 
   const isActive = (url: string) =>
     url === "/" ? pathname === "/" : pathname.startsWith(url);
 
-  const renderItems = (items: typeof main) => (
-    <SidebarMenu className="gap-1.5">
-      {items.map((item) => {
-        const active = isActive(item.url);
-        return (
-          <SidebarMenuItem key={item.url}>
-            <SidebarMenuButton asChild isActive={active} tooltip={item.title} className="h-10 rounded-[10px]">
-              <NavLink
-                to={item.url}
-                end={item.url === "/"}
-                className={cn(
-                  "relative flex items-center gap-3 rounded-[10px] text-[14px] font-medium transition-colors duration-150 ios-press",
-                  active
-                    ? "bg-primary/10 text-primary font-semibold"
-                    : "text-[hsl(var(--text-secondary))] hover:bg-[hsl(var(--sidebar-accent))] hover:text-[hsl(var(--text-primary))]"
-                )}
-              >
-                {active && !collapsed && <span className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary" />}
-                <item.icon
-                  className={cn("h-[18px] w-[18px] shrink-0", active ? "text-primary" : "opacity-70")}
-                  strokeWidth={1.75}
-                />
-                {!collapsed && <span className="truncate">{item.title}</span>}
-              </NavLink>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        );
-      })}
-    </SidebarMenu>
-  );
+  const toggleSection = (id: string) => {
+    setOpenSections((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-[hsl(var(--sidebar-border))] ios-material">
-      <SidebarHeader className="h-16 justify-center border-b border-[hsl(var(--sidebar-border))] px-3">
-        <NavLink to="/" className="flex items-center gap-2.5 rounded-[10px] px-1 py-1">
-          <img
-            src="/lovable-uploads/90e07f8d-0f0d-44f4-b552-1973a3a1c498.png"
-            alt="GMAD"
-            className="h-8 w-8 object-contain shrink-0"
-          />
-          {!collapsed && (
-            <span className="font-display text-[13px] font-semibold leading-tight tracking-[-0.01em] text-[hsl(var(--text-primary))]">
-              GMAD
-              <span className="block text-[11px] font-normal text-[hsl(var(--text-quaternary))]">
-                Procurement
-              </span>
-            </span>
-          )}
-        </NavLink>
-      </SidebarHeader>
+    <Sidebar
+      collapsible="icon"
+      className="top-14 !h-[calc(100svh-3.5rem)] border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
+    >
+      <SidebarContent className="gap-0 bg-sidebar px-0 py-3">
+        {!collapsed && (
+          <div className="px-4 pb-2.5 text-[11px] font-medium uppercase tracking-wider text-sidebar-foreground/50">
+            Menu
+          </div>
+        )}
 
-      <SidebarContent className="px-2 py-3">
-        <SidebarGroup className="py-1">
-          {!collapsed && <SidebarGroupLabel className="data-label">Navegação</SidebarGroupLabel>}
-          <SidebarGroupContent>{renderItems(main)}</SidebarGroupContent>
-        </SidebarGroup>
+        {collapsed ? (
+          <SidebarMenu className="gap-1 px-2">
+            {sections.flatMap((section) =>
+              section.items.map((item) => {
+                const active = isActive(item.url);
+                return (
+                  <SidebarMenuItem key={item.url}>
+                    <SidebarMenuButton
+                      asChild
+                      isActive={active}
+                      tooltip={item.title}
+                      className="h-9 rounded-md text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-primary"
+                    >
+                      <NavLink to={item.url} end={item.url === "/"}>
+                        <item.icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                      </NavLink>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })
+            )}
+          </SidebarMenu>
+        ) : (
+          <nav aria-label="Menu principal" className="flex flex-col">
+            {sections.map((section) => {
+              const hasActiveChild = section.items.some((i) => isActive(i.url));
+              const isOpen = openSections[section.id] ?? hasActiveChild;
+              const SectionIcon = section.icon;
 
-        {account.length > 0 && (
-          <SidebarGroup className="mt-3 border-t border-[hsl(var(--sidebar-border))] pt-4">
-            {!collapsed && <SidebarGroupLabel className="data-label">Conta</SidebarGroupLabel>}
-            <SidebarGroupContent>{renderItems(account)}</SidebarGroupContent>
-          </SidebarGroup>
+              return (
+                <div key={section.id} className="border-b border-sidebar-border/40 last:border-b-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleSection(section.id)}
+                    aria-expanded={isOpen}
+                    className={cn(
+                      "flex w-full items-center gap-3 px-4 py-2.5 text-left text-[13px] font-medium transition-colors",
+                      isOpen
+                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        : "text-sidebar-foreground/90 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
+                    )}
+                  >
+                    <SectionIcon className="h-4 w-4 shrink-0 text-sidebar-primary" strokeWidth={1.8} />
+                    <span className="flex-1 truncate">{section.label}</span>
+                    <ChevronDown
+                      className={cn(
+                        "h-3.5 w-3.5 shrink-0 text-sidebar-foreground/60 transition-transform duration-200",
+                        isOpen && "rotate-180"
+                      )}
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <ul className="relative ml-6 border-l border-sidebar-border/70 py-1.5 pl-3 pr-2 space-y-0.5">
+                      {section.items.map((item) => {
+                        const active = isActive(item.url);
+                        return (
+                          <li key={item.url} className="relative">
+                            <span
+                              aria-hidden="true"
+                              className="absolute -left-3 top-1/2 h-px w-2.5 bg-sidebar-border/70"
+                            />
+                            <NavLink
+                              to={item.url}
+                              end={item.url === "/"}
+                              className={cn(
+                                "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] transition-colors",
+                                active
+                                  ? "font-semibold text-sidebar-accent-foreground bg-sidebar-accent/60"
+                                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground"
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  "h-1.5 w-1.5 shrink-0 rounded-full border transition-colors",
+                                  active
+                                    ? "border-sidebar-primary bg-sidebar-primary"
+                                    : "border-sidebar-primary/70 bg-transparent"
+                                )}
+                              />
+                              <span className="truncate">{item.title}</span>
+                            </NavLink>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
+          </nav>
         )}
       </SidebarContent>
 
-      <SidebarFooter className="border-t border-[hsl(var(--sidebar-border))] p-2.5">
-        <div className={cn("flex h-10 items-center rounded-[10px] bg-[hsl(var(--surface-inset))]", collapsed ? "justify-center" : "gap-2.5 px-2.5")}>
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <User className="h-3.5 w-3.5" />
-          </span>
-          {!collapsed && (
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-[hsl(var(--text-primary))]">
-                {profile?.nome?.split(" ")[0] || "Usuário"}
-              </p>
-              <p className="text-[10px] text-[hsl(var(--text-quaternary))]">GMAD Procurement</p>
-            </div>
+      <SidebarFooter className="bg-sidebar p-2">
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+          className={cn(
+            "flex h-8 items-center justify-center rounded-md bg-sidebar-accent text-sidebar-foreground/80 transition-colors hover:text-sidebar-accent-foreground",
+            collapsed ? "w-full" : "ml-auto w-9"
           )}
-        </div>
+        >
+          {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
+        </button>
       </SidebarFooter>
     </Sidebar>
   );

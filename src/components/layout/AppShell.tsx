@@ -10,11 +10,11 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
-        <AppSidebar />
-        <div className="flex-1 flex flex-col min-w-0">
-          <Header showSidebarTrigger compact />
-          <main className="flex-1 animate-fade-in bg-background">{children}</main>
+      <div className="min-h-svh flex w-full flex-col bg-background">
+        <Header showSidebarTrigger brandBar />
+        <div className="flex flex-1 min-h-0 w-full">
+          <AppSidebar />
+          <main className="flex-1 min-w-0 animate-fade-in bg-background">{children}</main>
         </div>
       </div>
     </SidebarProvider>

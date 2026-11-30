@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { LogOut, User, Users, KeyRound, Search, LayoutGrid, Home, Plus, Activity } from "lucide-react";
+import { LogOut, User, Users, KeyRound, Search, LayoutGrid, Home, Plus, Activity, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
 import { NotificationBell } from "./NotificationBell";
@@ -22,9 +22,11 @@ interface HeaderProps {
   showSidebarTrigger?: boolean;
   /** Em telas com sidebar, esconde a navegação duplicada do topo */
   compact?: boolean;
+  /** Barra superior corporativa full-width com identidade GMAD */
+  brandBar?: boolean;
 }
 
-export function Header({ showSidebarTrigger = false, compact = false }: HeaderProps) {
+export function Header({ showSidebarTrigger = false, compact = false, brandBar = false }: HeaderProps) {
   const { user, profile, roles, signOut, isStaff, isAdmin } = useAuth();
   const { pathname } = useLocation();
   const { open, setOpen } = useCommandPalette();
@@ -47,12 +49,52 @@ export function Header({ showSidebarTrigger = false, compact = false }: HeaderPr
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-[hsl(var(--border-subtle))] ios-material">
-        <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-7 safe-x">
-          {showSidebarTrigger && <SidebarTrigger className="mr-0 h-9 w-9 sm:mr-1" aria-label="Abrir ou recolher menu" />}
+      <header
+        className={cn(
+          "sticky top-0 z-50 w-full",
+          brandBar
+            ? "bg-primary text-primary-foreground shadow-sm"
+            : "border-b border-[hsl(var(--border-subtle))] ios-material"
+        )}
+      >
+        <div
+          className={cn(
+            "flex items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-6 safe-x",
+            brandBar ? "h-14" : "h-16"
+          )}
+        >
+          {showSidebarTrigger && (
+            <SidebarTrigger
+              className={cn(
+                "mr-0 h-9 w-9 sm:mr-1",
+                brandBar && "md:hidden text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
+              )}
+              aria-label="Abrir ou recolher menu"
+            />
+          )}
 
 
-          {!compact && (
+          {brandBar && (
+            <Link to="/" className="flex items-center gap-2.5 min-w-0 shrink-0">
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-foreground/95 p-1 shadow-sm">
+                <img
+                  src="/lovable-uploads/90e07f8d-0f0d-44f4-b552-1973a3a1c498.png"
+                  alt="GMAD"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+              <div className="hidden sm:flex flex-col leading-none">
+                <span className="font-display text-[15px] font-bold tracking-tight text-primary-foreground">
+                  GMAD
+                </span>
+                <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-primary-foreground/80">
+                  Central de Compras
+                </span>
+              </div>
+            </Link>
+          )}
+
+          {!compact && !brandBar && (
             <Link to="/" className="flex items-center gap-2 min-w-0 max-w-[52%] sm:max-w-none overflow-hidden">
               <Logo size="sm" showText={true} />
             </Link>
@@ -60,7 +102,7 @@ export function Header({ showSidebarTrigger = false, compact = false }: HeaderPr
           )}
 
           {/* Primary nav — desktop (oculta quando há sidebar) */}
-          {user && !compact && (
+          {user && !compact && !brandBar && (
             <nav className="hidden md:flex items-center gap-1 ml-8">
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -93,29 +135,50 @@ export function Header({ showSidebarTrigger = false, compact = false }: HeaderPr
                   type="button"
                   variant="ghost"
                   onClick={() => setOpen(true)}
-                  className="h-9 w-9 shrink-0 rounded-full bg-[hsl(var(--surface-inset))] px-0 text-[hsl(var(--text-tertiary))] hover:bg-[hsl(var(--surface-3))] sm:w-[clamp(180px,24vw,320px)] sm:justify-start sm:rounded-[11px] sm:px-3.5"
+                  className={cn(
+                    "h-9 w-9 shrink-0 rounded-full px-0 sm:w-[clamp(180px,24vw,300px)] sm:justify-start sm:rounded-lg sm:px-3",
+                    brandBar
+                      ? "bg-primary-foreground/15 text-primary-foreground/90 hover:bg-primary-foreground/25 hover:text-primary-foreground"
+                      : "bg-[hsl(var(--surface-inset))] text-[hsl(var(--text-tertiary))] hover:bg-[hsl(var(--surface-3))]"
+                  )}
                   aria-label="Buscar"
                 >
                   <Search className="h-4 w-4 shrink-0" />
                   <span className="hidden truncate text-[13px] font-normal sm:inline">Buscar no sistema</span>
                   <span className="ml-auto hidden items-center gap-0.5 lg:inline-flex">
-                    <kbd className="kbd-premium">⌘</kbd>
-                    <kbd className="kbd-premium">K</kbd>
+                    <kbd className={cn(brandBar ? "rounded bg-primary-foreground/20 px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground" : "kbd-premium")}>⌘</kbd>
+                    <kbd className={cn(brandBar ? "rounded bg-primary-foreground/20 px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground" : "kbd-premium")}>K</kbd>
                   </span>
                 </Button>
 
-                <ThemeToggle />
-                <NotificationBell />
+                <div className={cn(brandBar && "[&_button]:text-primary-foreground [&_button]:hover:bg-primary-foreground/15")}>
+                  <ThemeToggle />
+                </div>
+                <div className={cn(brandBar && "[&_button]:text-primary-foreground [&_button]:hover:bg-primary-foreground/15")}>
+                  <NotificationBell />
+                </div>
 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="gap-2 h-9 px-2">
-                      <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center">
-                        <User className="w-3.5 h-3.5 text-primary" />
+                    <Button
+                      variant="ghost"
+                      className={cn(
+                        "gap-2 h-9 px-2",
+                        brandBar && "text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
+                      )}
+                    >
+                      <div
+                        className={cn(
+                          "w-7 h-7 rounded-full flex items-center justify-center",
+                          brandBar ? "bg-primary-foreground text-primary" : "bg-primary/10 text-primary"
+                        )}
+                      >
+                        <User className="w-3.5 h-3.5" />
                       </div>
                       <span className="hidden md:inline-block font-medium text-[13px]">
                         {profile?.nome?.split(" ")[0] || user.email}
                       </span>
+                      {brandBar && <ChevronDown className="hidden md:inline-block h-3.5 w-3.5 opacity-80" />}
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-60">
