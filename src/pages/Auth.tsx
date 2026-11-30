@@ -8,6 +8,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
 import { z } from "zod";
 import gmadLogo from "@/assets/gmad-logo.png";
+import { HeroComposition } from "@/components/home/HeroComposition";
 
 const loginSchema = z.object({
   email: z.string().email("Email inválido"),
@@ -159,16 +160,18 @@ export default function Auth() {
 
   return (
     <div className="min-h-svh bg-background lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(420px,38%)]">
-      <aside aria-label="GMAD — Central de Compras" className="hidden min-h-svh flex-col justify-center border-r border-border bg-muted/40 px-12 py-12 lg:flex xl:px-16">
-        <div className="mx-auto w-full max-w-[560px]">
-          <img src={gmadLogo} alt="GMAD" className="mb-10 h-40 w-40 object-contain xl:h-48 xl:w-48" />
-          <p className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
-            <Sparkles className="h-4 w-4" />
-            Procurement Intelligence
-          </p>
-          <h2 className="text-4xl leading-tight xl:text-5xl">Central de Compras</h2>
-          <p className="mt-6 text-lg text-muted-foreground">Sistema de Requisições de Compras</p>
+      <aside aria-label="GMAD — Central de Compras" className="hidden min-h-svh flex-col justify-center gap-8 overflow-hidden border-r border-border bg-muted/40 px-12 py-10 lg:flex xl:px-16">
+        <div className="flex items-center gap-4">
+          <img src={gmadLogo} alt="GMAD" className="h-16 w-16 shrink-0 object-contain xl:h-20 xl:w-20" />
+          <div className="min-w-0">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <Sparkles className="h-3.5 w-3.5" />
+              Procurement Intelligence
+            </p>
+            <h2 className="text-2xl leading-tight xl:text-3xl">Central de Compras</h2>
+          </div>
         </div>
+        <HeroComposition />
       </aside>
       <div className="flex min-h-svh min-w-0 items-center justify-center bg-background px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
       <main className="w-full max-w-[420px] animate-fade-in">
