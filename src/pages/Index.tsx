@@ -3,7 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { LogoMarquee, UserGreeting, QuickStats, ActionCards } from "@/components/home";
+import { LogoMarquee } from "@/components/home";
 import { HeroComposition } from "@/components/home/HeroComposition";
 
 const Index = () => {
@@ -16,12 +16,12 @@ const Index = () => {
         <div className="absolute bottom-[-30%] left-[-12%] w-[620px] h-[620px] bg-[hsl(var(--surface-3))]/70 rounded-full blur-3xl" />
       </div>
 
-      <div className="relative z-10">
+      <div className="relative z-10 flex min-h-screen flex-col">
         <Header />
 
-        <main>
+        <main className="flex flex-1 flex-col">
           {/* HERO */}
-          <section className="page-shell pt-16 sm:pt-24 pb-14 grid lg:grid-cols-[1fr_1.05fr] gap-14 items-center">
+          <section className="page-shell flex flex-1 flex-col justify-center py-14 sm:py-16 grid lg:grid-cols-[1fr_1.05fr] gap-14 items-center">
             <div>
               <div className="inline-flex items-center gap-2 mb-7 px-2.5 py-1 rounded-full border border-[hsl(var(--border-subtle))] bg-[hsl(var(--surface-2))] text-[11px] font-medium tracking-[0.06em] text-tertiary-fg uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
@@ -56,19 +56,8 @@ const Index = () => {
           {/* LOGO MARQUEE */}
           <LogoMarquee />
 
-          {/* GREETING + STATS */}
-          <section className="page-shell pt-16 pb-8">
-            <UserGreeting />
-            <QuickStats />
-          </section>
-
-          {/* ACTION CARDS */}
-          <section className="page-shell pb-20">
-            <ActionCards />
-          </section>
-
-          <footer className="mt-4 border-t border-subtle">
-            <div className="page-shell py-10 text-center">
+          <footer className="border-t border-subtle">
+            <div className="page-shell py-6 text-center">
               <p className="text-tertiary-fg text-xs font-medium">
                 © 2026 GMAD Madville | Curitiba — Central de Compras
               </p>
