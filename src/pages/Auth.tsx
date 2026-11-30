@@ -158,7 +158,19 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-svh bg-background flex flex-col items-center justify-center px-4 py-8 sm:px-6">
+    <div className="min-h-svh bg-background lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(420px,38%)]">
+      <aside aria-label="GMAD — Central de Compras" className="hidden min-h-svh flex-col justify-center border-r border-border bg-muted/40 px-12 py-12 lg:flex xl:px-16">
+        <div className="mx-auto w-full max-w-[560px]">
+          <img src={gmadLogo} alt="GMAD" className="mb-10 h-40 w-40 object-contain xl:h-48 xl:w-48" />
+          <p className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+            <Sparkles className="h-4 w-4" />
+            Procurement Intelligence
+          </p>
+          <h2 className="text-4xl leading-tight xl:text-5xl">Central de Compras</h2>
+          <p className="mt-6 text-lg text-muted-foreground">Sistema de Requisições de Compras</p>
+        </div>
+      </aside>
+      <div className="flex min-h-svh min-w-0 items-center justify-center bg-background px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
       <main className="w-full max-w-[420px] animate-fade-in">
         <div className="mb-7 text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-[18px] border border-[hsl(var(--border-subtle))] bg-card shadow-[var(--shadow-elegant)]">
@@ -216,7 +228,7 @@ export default function Auth() {
                   autoComplete="name"
                   className="h-12"
                 />
-                {errors.nome && <p className="text-xs text-red-500 font-medium ml-1">{errors.nome}</p>}
+                {errors.nome && <p className="text-xs text-destructive font-medium ml-1">{errors.nome}</p>}
               </div>
             )}
 
@@ -239,7 +251,7 @@ export default function Auth() {
                   autoComplete="tel"
                   className="h-12"
                 />
-                {errors.telefone && <p className="text-xs text-red-500 font-medium ml-1">{errors.telefone}</p>}
+                {errors.telefone && <p className="text-xs text-destructive font-medium ml-1">{errors.telefone}</p>}
               </div>
             )}
 
@@ -260,7 +272,7 @@ export default function Auth() {
                 autoComplete="email"
                 className="h-12"
               />
-              {errors.email && <p className="text-xs text-red-500 font-medium ml-1">{errors.email}</p>}
+              {errors.email && <p className="text-xs text-destructive font-medium ml-1">{errors.email}</p>}
             </div>
 
             <div className="space-y-1.5">
@@ -292,7 +304,7 @@ export default function Auth() {
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                 </Button>
               </div>
-              {errors.password && <p className="text-xs text-red-500 font-medium ml-1">{errors.password}</p>}
+              {errors.password && <p className="text-xs text-destructive font-medium ml-1">{errors.password}</p>}
             </div>
 
             {!isLogin && (
@@ -314,7 +326,7 @@ export default function Auth() {
                   className="h-12"
                 />
                 {errors.confirmPassword && (
-                  <p className="text-xs text-red-500 font-medium ml-1">{errors.confirmPassword}</p>
+                  <p className="text-xs text-destructive font-medium ml-1">{errors.confirmPassword}</p>
                 )}
               </div>
             )}
@@ -369,6 +381,7 @@ export default function Auth() {
         </Link>
         </div>
       </main>
+      </div>
     </div>
   );
 }
