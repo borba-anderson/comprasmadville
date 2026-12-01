@@ -16,6 +16,7 @@ import {
   FileSearch,
   Users,
   KeyRound,
+  type LucideIcon,
 } from "lucide-react";
 import {
   Sidebar,
@@ -32,14 +33,14 @@ import { cn } from "@/lib/utils";
 interface NavChild {
   title: string;
   url: string;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: LucideIcon;
   show: boolean;
 }
 
 interface NavSection {
   id: string;
   label: string;
-  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  icon: LucideIcon;
   items: NavChild[];
 }
 
