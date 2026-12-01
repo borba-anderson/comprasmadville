@@ -25,6 +25,7 @@ export type Database = {
           requisicao_id: string | null
           usuario_id: string | null
         }
+        ComputedFields: never
         Insert: {
           acao: string
           created_at?: string | null
@@ -71,6 +72,7 @@ export type Database = {
           usuario_id: string | null
           usuario_nome: string | null
         }
+        ComputedFields: never
         Insert: {
           conteudo: string
           created_at?: string | null
@@ -108,17 +110,18 @@ export type Database = {
         Row: {
           created_at: string
           criado_por: string | null
-          fornecedores: Json
+          fornecedores: NonNullable<Json>
           id: string
           requisicao_id: string | null
           resumo: Json | null
           titulo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           criado_por?: string | null
-          fornecedores?: Json
+          fornecedores?: NonNullable<Json>
           id?: string
           requisicao_id?: string | null
           resumo?: Json | null
@@ -128,7 +131,7 @@ export type Database = {
         Update: {
           created_at?: string
           criado_por?: string | null
-          fornecedores?: Json
+          fornecedores?: NonNullable<Json>
           id?: string
           requisicao_id?: string | null
           resumo?: Json | null
@@ -159,6 +162,7 @@ export type Database = {
           telefone: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean | null
           auth_uid: string
@@ -202,7 +206,7 @@ export type Database = {
           arquivo_nome: string | null
           arquivo_url: string | null
           centro_custo: string | null
-          checklist: Json
+          checklist: NonNullable<Json>
           comprado_em: string | null
           comprador_id: string | null
           comprador_nome: string | null
@@ -236,13 +240,14 @@ export type Database = {
           valor: number | null
           valor_orcado: number | null
         }
+        ComputedFields: never
         Insert: {
           aprovado_em?: string | null
           aprovado_por?: string | null
           arquivo_nome?: string | null
           arquivo_url?: string | null
           centro_custo?: string | null
-          checklist?: Json
+          checklist?: NonNullable<Json>
           comprado_em?: string | null
           comprador_id?: string | null
           comprador_nome?: string | null
@@ -282,7 +287,7 @@ export type Database = {
           arquivo_nome?: string | null
           arquivo_url?: string | null
           centro_custo?: string | null
-          checklist?: Json
+          checklist?: NonNullable<Json>
           comprado_em?: string | null
           comprador_id?: string | null
           comprador_nome?: string | null
@@ -340,6 +345,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -371,6 +377,7 @@ export type Database = {
           valor_anterior: number | null
           valor_novo: number
         }
+        ComputedFields: never
         Insert: {
           alterado_por?: string | null
           created_at?: string
