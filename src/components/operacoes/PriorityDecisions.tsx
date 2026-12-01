@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Requisicao } from "@/types";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, CheckCircle2, Clock, Flame, ArrowRight, Truck } from "lucide-react";
 
 const TERMINAL: Requisicao["status"][] = ["recebido", "rejeitado", "cancelado"];
@@ -27,9 +28,10 @@ type Decision = {
 interface Props {
   reqs: Requisicao[];
   limit?: number;
+  loading?: boolean;
 }
 
-export function PriorityDecisions({ reqs, limit = 5 }: Props) {
+export function PriorityDecisions({ reqs, limit = 5, loading = false }: Props) {
   const navigate = useNavigate();
 
   const decisions = useMemo<Decision[]>(() => {
@@ -105,6 +107,20 @@ export function PriorityDecisions({ reqs, limit = 5 }: Props) {
 
     return out.sort((a, b) => a.priority - b.priority).slice(0, limit);
   }, [reqs, limit]);
+
+  if (loading) {
+    return (
+      <div className="card-elevated-static p-5" aria-label="Carregando decisões prioritárias">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-9 w-9 rounded-lg" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-3 w-40" />
+            <Skeleton className="h-3 w-56 max-w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (decisions.length === 0) {
     return (

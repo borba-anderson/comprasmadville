@@ -1,5 +1,6 @@
 import { LucideIcon, TrendingDown, TrendingUp, Minus } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export type Severity = "low" | "medium" | "high";
 
@@ -13,6 +14,7 @@ interface DecisionKPIProps {
   severity?: Severity;
   spark?: number[]; // 5-10 numbers
   hint?: string;
+  loading?: boolean;
   onClick?: () => void;
 }
 
@@ -57,6 +59,7 @@ export function DecisionKPI({
   severity = "low",
   spark,
   hint,
+  loading = false,
   onClick,
 }: DecisionKPIProps) {
   const sevTextBg: Record<Severity, string> = {
@@ -105,22 +108,28 @@ export function DecisionKPI({
 
       <div className="pl-1">
         <div className="num-tabular text-[26px] font-semibold leading-none text-foreground">
-          {value}
+          {loading ? <Skeleton className="h-[26px] w-16" /> : value}
         </div>
         <div className="mt-1.5 text-[12px] font-medium text-foreground">{label}</div>
 
         <div className="mt-2 flex items-end justify-between gap-2 min-h-[22px]">
           <div className="flex-1 min-w-0">
-            {impact && (
-              <div className="text-[11px] font-medium text-muted-foreground truncate">
-                {impact}
-              </div>
-            )}
-            {!impact && hint && (
-              <div className="text-[11px] text-muted-foreground truncate">{hint}</div>
+            {loading ? (
+              <Skeleton className="h-3 w-24" />
+            ) : (
+              <>
+                {impact && (
+                  <div className="text-[11px] font-medium text-muted-foreground truncate">
+                    {impact}
+                  </div>
+                )}
+                {!impact && hint && (
+                  <div className="text-[11px] text-muted-foreground truncate">{hint}</div>
+                )}
+              </>
             )}
           </div>
-          {spark && spark.length > 1 && <Sparkline data={spark} severity={severity} />}
+          {!loading && spark && spark.length > 1 && <Sparkline data={spark} severity={severity} />}
         </div>
       </div>
     </button>

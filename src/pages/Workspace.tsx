@@ -86,8 +86,10 @@ export default function Workspace() {
           <h1 className="page-title flex items-center gap-2">
             <LayoutGrid className="h-6 w-6 text-primary" strokeWidth={1.75} /> Workspace
           </h1>
-          <p className="page-subtitle">
-            {filtrados.length} pedidos em fluxo · {formatBRL(totalValor)} em valor estimado
+          <p className="page-subtitle" aria-live="polite">
+            {loading && reqs.length === 0
+              ? 'Carregando pedidos...'
+              : `${filtrados.length} pedidos em fluxo · ${formatBRL(totalValor)} em valor estimado`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -112,6 +114,7 @@ export default function Workspace() {
             key={stage.id}
             stage={stage}
             cards={porColuna.get(stage.id) ?? []}
+            loading={loading}
             isOver={overStage === stage.id}
             draggingId={draggingId}
             onCardClick={setSelected}

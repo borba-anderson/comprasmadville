@@ -336,7 +336,7 @@ export default function Operacoes() {
               </span>
               Live · Command Center
               <span className="text-primary/60 normal-case font-normal tracking-normal ml-1">
-                atualizado {timeAgo(lastUpdate)}
+                {loading ? "sincronizando dados" : `atualizado ${timeAgo(lastUpdate)}`}
               </span>
             </div>
             <h1 className="page-title">
@@ -366,6 +366,7 @@ export default function Operacoes() {
             severity="low"
             spark={metrics.sparkCriacao}
             hint="requisições ativas"
+            loading={loading}
           />
           <DecisionKPI
             label="Atrasadas"
@@ -374,6 +375,7 @@ export default function Operacoes() {
             severity={metrics.atrasadas > 5 ? "high" : metrics.atrasadas > 0 ? "medium" : "low"}
             impact={metrics.impactoAtrasos > 0 ? `Impacto ${fmtBRL(metrics.impactoAtrasos)}` : "sem impacto"}
             onClick={() => navigate("/painel")}
+            loading={loading}
           />
           <DecisionKPI
             label="Em risco"
@@ -381,6 +383,7 @@ export default function Operacoes() {
             icon={CalendarClock}
             severity={metrics.emRisco > 3 ? "medium" : "low"}
             impact={metrics.valorEmRisco > 0 ? `Valor ${fmtBRL(metrics.valorEmRisco)}` : "vencem em ≤ 2d"}
+            loading={loading}
           />
           <DecisionKPI
             label="Urgentes pendentes"
@@ -388,6 +391,7 @@ export default function Operacoes() {
             icon={Flame}
             severity={metrics.pendentesAlta > 0 ? "high" : "low"}
             impact={metrics.pendentesAlta > 0 ? "aguardando aprovação" : "tudo em dia"}
+            loading={loading}
           />
           <DecisionKPI
             label="Economia gerada"
@@ -395,6 +399,7 @@ export default function Operacoes() {
             icon={DollarSign}
             severity="low"
             hint="vs valor orçado"
+            loading={loading}
           />
         </section>
 
@@ -403,7 +408,7 @@ export default function Operacoes() {
           {/* Main column */}
           <div className="lg:col-span-2 space-y-5">
             {/* Priority decisions */}
-            <PriorityDecisions reqs={reqs} limit={5} />
+            <PriorityDecisions reqs={reqs} limit={5} loading={loading} />
 
             {/* Live feed - grouped temporally */}
             <div className="card-elevated-static overflow-hidden">
@@ -561,9 +566,17 @@ export default function Operacoes() {
                 </div>
               </div>
               <div className="space-y-2 relative">
-                {aiPulse.map((ins, i) => (
-                  <AIInsightInline key={i} text={ins.text} variant={ins.variant} compact />
-                ))}
+                {loading ? (
+                  <AIInsightInline
+                    text="Analisando os dados operacionais..."
+                    variant="neutral"
+                    compact
+                  />
+                ) : (
+                  aiPulse.map((ins, i) => (
+                    <AIInsightInline key={i} text={ins.text} variant={ins.variant} compact />
+                  ))
+                )}
               </div>
             </div>
 

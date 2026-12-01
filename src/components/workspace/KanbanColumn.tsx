@@ -1,10 +1,12 @@
 import { cn } from '@/lib/utils';
 import { KanbanStage, KanbanRequisicao, formatBRL } from './types';
 import { KanbanCard } from './KanbanCard';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface KanbanColumnProps {
   stage: KanbanStage;
   cards: KanbanRequisicao[];
+  loading?: boolean;
   isOver: boolean;
   draggingId: string | null;
   onCardClick: (req: KanbanRequisicao) => void;
@@ -18,6 +20,7 @@ interface KanbanColumnProps {
 export function KanbanColumn({
   stage,
   cards,
+  loading = false,
   isOver,
   draggingId,
   onCardClick,
@@ -51,7 +54,7 @@ export function KanbanColumn({
             {stage.label}
           </h2>
           <span className="rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-[hsl(var(--text-tertiary))]">
-            {cards.length}
+            {loading && cards.length === 0 ? '…' : cards.length}
           </span>
         </div>
         <p className="mt-0.5 text-[11px] text-[hsl(var(--text-quaternary))]">
@@ -70,7 +73,21 @@ export function KanbanColumn({
             onDragEnd={onCardDragEnd}
           />
         ))}
-        {cards.length === 0 && (
+        {loading && cards.length === 0 && (
+          <div className="space-y-2" aria-label={`Carregando ${stage.label}`}>
+            {[0, 1].map((item) => (
+              <div key={item} className="surface-card space-y-3 p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-4 w-12" />
+                </div>
+                <Skeleton className="h-3 w-1/2" />
+                <Skeleton className="h-3 w-2/3" />
+              </div>
+            ))}
+          </div>
+        )}
+        {!loading && cards.length === 0 && (
           <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-[hsl(var(--border-subtle))] p-4 text-[11px] text-[hsl(var(--text-quaternary))]">
             Arraste cartões para cá
           </div>
