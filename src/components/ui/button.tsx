@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[12px] text-[15px] font-semibold tracking-[-0.01em] transition-all duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] active:scale-[0.96] outline-none focus-visible:ring-[4px] focus-visible:ring-[hsl(var(--info))]/25 disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 select-none",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium tracking-normal transition-colors duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 select-none",
   {
     variants: {
       variant: {
@@ -16,9 +16,9 @@ const buttonVariants = cva(
         outline:
           "border border-[hsl(var(--border))] bg-card text-[hsl(var(--text-primary))] hover:bg-[hsl(var(--surface-2))]",
         secondary:
-          "bg-[hsl(var(--surface-3))] text-primary hover:bg-[hsl(var(--surface-3))]/70",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
-          "text-primary hover:bg-[hsl(var(--surface-2))]",
+          "text-foreground hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         // Custom variants for Madville
         hero: "bg-primary text-primary-foreground shadow-[var(--shadow-tint-primary)] hover:bg-primary/90",
@@ -30,10 +30,10 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-10 px-4",
-        sm: "h-8 rounded-[10px] px-3 text-[13px]",
-        lg: "h-12 rounded-[14px] px-6 text-[16px]",
-        xl: "h-[52px] rounded-[16px] px-8 text-[17px]",
-        icon: "h-10 w-10 rounded-full",
+        sm: "h-8 rounded-md px-3 text-[13px]",
+        lg: "h-12 rounded-lg px-6 text-[16px]",
+        xl: "h-12 rounded-lg px-8 text-[17px]",
+        icon: "h-10 w-10 rounded-lg",
       },
     },
     defaultVariants: {

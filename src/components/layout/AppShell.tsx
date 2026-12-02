@@ -14,7 +14,7 @@ export function AppShell({ children }: AppShellProps) {
         <Header showSidebarTrigger brandBar />
         <div className="flex flex-1 min-h-0 min-w-0 w-full overflow-hidden [&>.peer>div:first-child]:h-full">
           <AppSidebar />
-          <main className="h-full flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-y-contain animate-fade-in bg-background">{children}</main>
+          <main className="h-full flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden overscroll-y-contain bg-background">{children}</main>
         </div>
       </div>
     </SidebarProvider>

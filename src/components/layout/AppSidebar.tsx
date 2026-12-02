@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/contexts/AuthContext";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 interface NavChild {
   title: string;
@@ -148,14 +149,14 @@ export function AppSidebar() {
 
               return (
                 <div key={section.id} className="border-b border-sidebar-border/40 last:border-b-0">
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => toggleSection(section.id)}
                     aria-expanded={isOpen}
                     className={cn(
-                      "flex w-full items-center gap-3 px-4 py-2.5 text-left text-[13px] font-medium transition-colors",
+                      "flex h-10 w-full justify-start rounded-none items-center gap-3 px-4 py-2 text-left text-[13px] font-medium transition-colors",
                       isOpen
-                        ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                        ? "text-sidebar-accent-foreground"
                         : "text-sidebar-foreground/90 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
                     )}
                   >
@@ -167,7 +168,7 @@ export function AppSidebar() {
                         isOpen && "rotate-180"
                       )}
                     />
-                  </button>
+                  </Button>
 
                   {isOpen && (
                     <ul className="relative ml-6 border-l border-sidebar-border/70 py-1.5 pl-3 pr-2 space-y-0.5">
@@ -183,10 +184,10 @@ export function AppSidebar() {
                               to={item.url}
                               end={item.url === "/"}
                               className={cn(
-                                "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-[13px] transition-colors",
+                                "flex items-center gap-2.5 rounded-md px-2 h-9 py-2 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring",
                                 active
-                                  ? "font-semibold text-sidebar-accent-foreground bg-sidebar-accent/60"
-                                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/40 hover:text-sidebar-accent-foreground"
+                                  ? "font-semibold text-sidebar-accent-foreground bg-sidebar-primary/15 border-l-2 border-sidebar-primary"
+                                  : "border-l-2 border-transparent text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
                               )}
                             >
                               <span
@@ -212,7 +213,7 @@ export function AppSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="bg-sidebar p-2">
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={toggleSidebar}
           aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
@@ -222,7 +223,7 @@ export function AppSidebar() {
           )}
         >
           {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
-        </button>
+        </Button>
       </SidebarFooter>
     </Sidebar>
   );

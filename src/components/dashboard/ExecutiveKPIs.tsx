@@ -47,9 +47,9 @@ interface KPIData {
 }
 
 const STATUS_COLORS: Record<TrafficLight, { dot: string; bg: string; text: string; ring: string }> = {
-  green: { dot: 'bg-emerald-500', bg: 'bg-emerald-50', text: 'text-emerald-700', ring: 'ring-emerald-200' },
-  yellow: { dot: 'bg-amber-500', bg: 'bg-amber-50', text: 'text-amber-700', ring: 'ring-amber-200' },
-  red: { dot: 'bg-red-500', bg: 'bg-red-50', text: 'text-red-700', ring: 'ring-red-200' },
+  green: { dot: 'bg-success', bg: 'bg-success/10', text: 'text-success', ring: 'ring-success/20' },
+  yellow: { dot: 'bg-warning', bg: 'bg-warning/10', text: 'text-warning', ring: 'ring-warning/20' },
+  red: { dot: 'bg-destructive', bg: 'bg-destructive/10', text: 'text-destructive', ring: 'ring-destructive/20' },
 };
 
 export function ExecutiveKPIs({ requisicoes, previousPeriod }: ExecutiveKPIsProps) {
@@ -187,12 +187,12 @@ export function ExecutiveKPIs({ requisicoes, previousPeriod }: ExecutiveKPIsProp
             <Gauge className="w-5 h-5 text-primary" />
           </div>
           <div>
-            <h3 className="text-lg font-semibold tracking-tight">Visão Executiva de Compras</h3>
-            <p className="text-sm text-muted-foreground">KPIs estratégicos com metas e semáforo</p>
+            <h3 className="text-lg font-semibold tracking-normal">Visão Executiva de Compras</h3>
+            <p className="text-sm text-muted-foreground">Indicadores calculados a partir das requisições do período</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {kpis.slice(0, 4).map((kpi) => {
             const Icon = kpi.icon;
             const colors = STATUS_COLORS[kpi.status];
@@ -200,7 +200,7 @@ export function ExecutiveKPIs({ requisicoes, previousPeriod }: ExecutiveKPIsProp
             return (
               <Tooltip key={kpi.title}>
                 <TooltipTrigger asChild>
-                  <div className="relative bg-card rounded-2xl border border-border p-5 hover:border-border transition-all duration-200 cursor-default overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                  <div className="relative min-w-0 bg-card rounded-lg border border-border p-5 hover:border-border transition-all duration-200 cursor-default overflow-hidden shadow-elegant-sm">
                     <div className={`absolute top-0 left-0 bottom-0 w-[3px] ${colors.dot}`} />
 
                     <div className="flex items-start justify-between mb-4 pl-1">
@@ -210,11 +210,11 @@ export function ExecutiveKPIs({ requisicoes, previousPeriod }: ExecutiveKPIsProp
                       <div className={`w-2 h-2 rounded-full ${colors.dot}`} />
                     </div>
 
-                    <p className="text-[32px] font-semibold tracking-[-0.02em] num-tabular leading-none text-foreground pl-1" title={kpi.fullValue}>
+                    <p className="text-2xl font-semibold tracking-normal num-tabular leading-none text-foreground pl-1" title={kpi.fullValue}>
                       {kpi.value}
                     </p>
-                    <div className="flex items-center gap-1.5 mt-2 pl-1">
-                      <p className="text-[12px] font-medium text-muted-foreground">{kpi.title}</p>
+                    <div className="flex items-start gap-1.5 mt-2 pl-1 min-h-10">
+                      <p className="text-sm font-medium leading-5 text-muted-foreground break-words">{kpi.title}</p>
                       {kpi.tooltipKey && <MetricTooltip {...METRIC_TOOLTIPS[kpi.tooltipKey]} />}
                     </div>
 
@@ -234,8 +234,8 @@ export function ExecutiveKPIs({ requisicoes, previousPeriod }: ExecutiveKPIsProp
                         )}
                         <span className={`text-[10px] font-semibold ${
                           kpi.trendInverted
-                            ? (kpi.trend < 0 ? 'text-emerald-600' : 'text-red-500')
-                            : (kpi.trend > 0 ? 'text-emerald-600' : 'text-red-500')
+                            ? (kpi.trend < 0 ? 'text-success' : 'text-destructive')
+                            : (kpi.trend > 0 ? 'text-success' : 'text-destructive')
                         }`}>
                           {kpi.trend > 0 ? '+' : ''}{kpi.trend.toFixed(1)}%
                         </span>

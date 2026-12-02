@@ -1,8 +1,6 @@
-# Tarefas
+# Refinamento global Enterprise
 
-- [x] Impedir indicadores e mensagens falsas de zero na página Operações durante o carregamento.
-- [x] Exibir carregamento real no Workspace em vez de colunas vazias antes das requisições chegarem.
-- [x] Validar os dois fluxos autenticados, console e tipagem; manter o layout inalterado.
-
-- [x] Fixar a estrutura global e isolar a rolagem do conteúdo sem modificar a identidade visual.
-- [x] Validar cabeçalho, logo e menu nos estados expandido/recolhido, rolagem vertical/horizontal e telas menores.
+- [ ] Unificar tokens, tipografia e controles compartilhados nos temas claro e escuro.
+- [ ] Refinar navegação fixa, Workspace e legibilidade dos indicadores e tabelas.
+- [ ] Conferir origem real dos indicadores e otimizar renderização sem alterar regras.
+- [ ] Validar navegação autenticada, filtros e resoluções; registrar resultado.

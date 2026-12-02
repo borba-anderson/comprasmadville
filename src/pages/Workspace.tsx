@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
@@ -13,6 +13,7 @@ export default function Workspace() {
   const [reqs, setReqs] = useState<KanbanRequisicao[]>([]);
   const [loading, setLoading] = useState(true);
   const [busca, setBusca] = useState('');
+  const deferredBusca = useDeferredValue(busca);
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const [overStage, setOverStage] = useState<KanbanStageId | null>(null);
   const [selected, setSelected] = useState<KanbanRequisicao | null>(null);
@@ -37,14 +38,14 @@ export default function Workspace() {
   }, []);
 
   const filtrados = useMemo(() => {
-    const q = busca.trim().toLowerCase();
+    const q = deferredBusca.trim().toLowerCase();
     if (!q) return reqs;
     return reqs.filter((r) =>
       [r.item_nome, r.protocolo, r.fornecedor_nome, r.comprador_nome, r.solicitante_nome]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(q))
     );
-  }, [reqs, busca]);
+  }, [reqs, deferredBusca]);
 
   const porColuna = useMemo(() => {
     const map = new Map<KanbanStageId, KanbanRequisicao[]>();
@@ -80,8 +81,8 @@ export default function Workspace() {
   const totalValor = filtrados.reduce((s, r) => s + (r.valor ?? r.valor_orcado ?? 0), 0);
 
   return (
-    <div className="page-shell pb-10">
-      <header className="page-header flex-row items-end justify-between gap-4">
+    <div className="page-shell pb-4">
+      <header className="page-header !flex-row flex-wrap items-center justify-between gap-4 !py-6">
         <div>
           <h1 className="page-title flex items-center gap-2">
             <LayoutGrid className="h-6 w-6 text-primary" strokeWidth={1.75} /> Workspace
@@ -92,23 +93,24 @@ export default function Workspace() {
               : `${filtrados.length} pedidos em fluxo · ${formatBRL(totalValor)} em valor estimado`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="relative">
+        <div className="flex w-full sm:w-auto items-center gap-2">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[hsl(var(--text-quaternary))]" />
             <Input
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar pedido, fornecedor..."
-              className="w-64 pl-9"
+              aria-label="Buscar pedidos"
+              className="w-full sm:w-72 pl-9"
             />
           </div>
-          <Button variant="outline" size="icon" onClick={carregar} disabled={loading}>
+          <Button variant="outline" size="icon" onClick={carregar} disabled={loading} aria-label="Atualizar pedidos" title="Atualizar pedidos">
             <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />
           </Button>
         </div>
       </header>
 
-      <div className="flex gap-3 overflow-x-auto pb-4 custom-scrollbar">
+      <div className="flex items-stretch gap-3 overflow-x-auto pb-4 custom-scrollbar">
         {KANBAN_STAGES.map((stage) => (
           <KanbanColumn
             key={stage.id}

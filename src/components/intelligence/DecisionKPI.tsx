@@ -63,9 +63,9 @@ export function DecisionKPI({
   onClick,
 }: DecisionKPIProps) {
   const sevTextBg: Record<Severity, string> = {
-    low: "text-emerald-700 bg-emerald-50",
-    medium: "text-amber-700 bg-amber-50",
-    high: "text-red-600 bg-red-50",
+    low: "text-success bg-success/10",
+    medium: "text-warning bg-warning/10",
+    high: "text-destructive bg-destructive/10",
   };
 
   const renderDelta = () => {
@@ -76,7 +76,7 @@ export function DecisionKPI({
       <span
         className={cn(
           "inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold tabular-nums",
-          isGood ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-600",
+          isGood ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
         )}
       >
         <Arrow className="w-3 h-3" />
@@ -92,7 +92,7 @@ export function DecisionKPI({
       onClick={onClick}
       className={cn(
         "group relative overflow-hidden text-left card-elevated p-4 w-full",
-        "hover:-translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+        "hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
       )}
     >
       <span className={cn("sev-bar", `sev-bar-${severity}`)} />
@@ -119,12 +119,12 @@ export function DecisionKPI({
             ) : (
               <>
                 {impact && (
-                  <div className="text-[11px] font-medium text-muted-foreground truncate">
+                  <div className="text-[11px] font-medium text-muted-foreground break-words">
                     {impact}
                   </div>
                 )}
                 {!impact && hint && (
-                  <div className="text-[11px] text-muted-foreground truncate">{hint}</div>
+                  <div className="text-[11px] text-muted-foreground break-words">{hint}</div>
                 )}
               </>
             )}

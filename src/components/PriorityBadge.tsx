@@ -12,7 +12,7 @@ export function PriorityBadge({ priority, className, showIcon = true }: Priority
   
   return (
     <span className={cn('priority-badge', `priority-${priority}`, className)}>
-      {showIcon && <span className="mr-1">{config.icon}</span>}
+      {showIcon && <span aria-hidden="true" className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />}
       {config.label}
     </span>
   );

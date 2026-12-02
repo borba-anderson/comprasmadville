@@ -54,7 +54,7 @@ export function Header({ showSidebarTrigger = false, compact = false, brandBar =
         className={cn(
           "fixed inset-x-0 top-0 z-50 w-full",
           brandBar
-            ? "bg-primary text-primary-foreground shadow-sm"
+            ? "border-b border-border bg-card text-foreground"
             : "border-b border-[hsl(var(--border-subtle))] ios-material"
         )}
       >
@@ -68,7 +68,7 @@ export function Header({ showSidebarTrigger = false, compact = false, brandBar =
             <SidebarTrigger
               className={cn(
                 "mr-0 h-9 w-9 sm:mr-1",
-                brandBar && "md:hidden text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
+                brandBar && "md:hidden text-foreground hover:bg-accent hover:text-foreground"
               )}
               aria-label="Abrir ou recolher menu"
             />
@@ -77,7 +77,7 @@ export function Header({ showSidebarTrigger = false, compact = false, brandBar =
 
           {brandBar && (
             <Link to="/" className="flex items-center gap-2.5 min-w-0 shrink-0">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-foreground/95 p-1 shadow-sm">
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-secondary p-1 shadow-sm">
                 <img
                   src="/lovable-uploads/90e07f8d-0f0d-44f4-b552-1973a3a1c498.png"
                   alt="GMAD"
@@ -85,10 +85,10 @@ export function Header({ showSidebarTrigger = false, compact = false, brandBar =
                 />
               </div>
               <div className="hidden sm:flex flex-col leading-none">
-                <span className="font-display text-[15px] font-bold tracking-tight text-primary-foreground">
+                <span className="font-display text-[15px] font-bold tracking-normal text-foreground">
                   GMAD
                 </span>
-                <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-primary-foreground/80">
+                <span className="text-[10px] font-medium uppercase tracking-normal text-muted-foreground">
                   Central de Compras
                 </span>
               </div>
@@ -113,7 +113,7 @@ export function Header({ showSidebarTrigger = false, compact = false, brandBar =
                     key={item.to}
                     to={item.to}
                     className={cn(
-                      "relative inline-flex items-center gap-2 px-3.5 h-9 rounded-full text-[14px] font-semibold tracking-[-0.01em] transition-all duration-200 ios-press",
+                      "relative inline-flex items-center gap-2 px-3.5 h-9 rounded-full text-[14px] font-semibold tracking-normal transition-all duration-200 ios-press",
                       active
                         ? "text-primary bg-primary/10"
                         : "text-tertiary-fg hover:text-primary-fg hover:bg-[hsl(var(--surface-2))]"
@@ -139,7 +139,7 @@ export function Header({ showSidebarTrigger = false, compact = false, brandBar =
                   className={cn(
                     "h-9 w-9 shrink-0 rounded-full px-0 sm:w-[clamp(180px,24vw,300px)] sm:justify-start sm:rounded-lg sm:px-3",
                     brandBar
-                      ? "bg-primary-foreground/15 text-primary-foreground/90 hover:bg-primary-foreground/25 hover:text-primary-foreground"
+                      ? "border border-input bg-secondary/50 text-muted-foreground hover:bg-accent hover:text-foreground"
                       : "bg-[hsl(var(--surface-inset))] text-[hsl(var(--text-tertiary))] hover:bg-[hsl(var(--surface-3))]"
                   )}
                   aria-label="Buscar"
@@ -147,15 +147,15 @@ export function Header({ showSidebarTrigger = false, compact = false, brandBar =
                   <Search className="h-4 w-4 shrink-0" />
                   <span className="hidden truncate text-[13px] font-normal sm:inline">Buscar no sistema</span>
                   <span className="ml-auto hidden items-center gap-0.5 lg:inline-flex">
-                    <kbd className={cn(brandBar ? "rounded bg-primary-foreground/20 px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground" : "kbd-premium")}>⌘</kbd>
-                    <kbd className={cn(brandBar ? "rounded bg-primary-foreground/20 px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground" : "kbd-premium")}>K</kbd>
+                    <kbd className={cn(brandBar ? "rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground" : "kbd-premium")}>⌘</kbd>
+                    <kbd className={cn(brandBar ? "rounded border border-border bg-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground" : "kbd-premium")}>K</kbd>
                   </span>
                 </Button>
 
-                <div className={cn(brandBar && "[&_button]:text-primary-foreground [&_button]:hover:bg-primary-foreground/15")}>
+                <div className={cn(brandBar && "[&_button]:text-muted-foreground [&_button]:hover:bg-accent [&_button]:hover:text-foreground")}>
                   <ThemeToggle />
                 </div>
-                <div className={cn(brandBar && "[&_button]:text-primary-foreground [&_button]:hover:bg-primary-foreground/15")}>
+                <div className={cn(brandBar && "[&_button]:text-muted-foreground [&_button]:hover:bg-accent [&_button]:hover:text-foreground")}>
                   <NotificationBell />
                 </div>
 
@@ -165,13 +165,13 @@ export function Header({ showSidebarTrigger = false, compact = false, brandBar =
                       variant="ghost"
                       className={cn(
                         "gap-2 h-9 px-2",
-                        brandBar && "text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
+                        brandBar && "text-foreground hover:bg-accent hover:text-foreground"
                       )}
                     >
                       <div
                         className={cn(
                           "w-7 h-7 rounded-full flex items-center justify-center",
-                          brandBar ? "bg-primary-foreground text-primary" : "bg-primary/10 text-primary"
+                          brandBar ? "bg-primary/10 text-primary" : "bg-primary/10 text-primary"
                         )}
                       >
                         <User className="w-3.5 h-3.5" />

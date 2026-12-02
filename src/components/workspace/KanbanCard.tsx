@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Building2, CalendarClock, User, Hash } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { PriorityBadge } from '@/components/PriorityBadge';
@@ -11,7 +12,7 @@ interface KanbanCardProps {
   dragging?: boolean;
 }
 
-export function KanbanCard({ req, onClick, onDragStart, onDragEnd, dragging }: KanbanCardProps) {
+function KanbanCardView({ req, onClick, onDragStart, onDragEnd, dragging }: KanbanCardProps) {
   const prazo = req.previsao_entrega
     ? (() => {
         const [y, m, d] = req.previsao_entrega.split('-').map(Number);
@@ -27,12 +28,18 @@ export function KanbanCard({ req, onClick, onDragStart, onDragEnd, dragging }: K
   return (
     <article
       draggable
+      tabIndex={0}
+      role="button"
+      aria-label={`Abrir requisição ${req.protocolo}: ${req.item_nome}`}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onClick(); }
+      }}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onClick={onClick}
       className={cn(
-        'surface-card cursor-pointer select-none p-3 transition-all duration-150',
-        'hover:-translate-y-0.5 hover:shadow-[var(--shadow-elegant-md)]',
+        'surface-card cursor-pointer select-none p-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'hover:border-primary/30 hover:shadow-elegant-sm',
         dragging && 'opacity-40'
       )}
     >
@@ -74,3 +81,5 @@ export function KanbanCard({ req, onClick, onDragStart, onDragEnd, dragging }: K
     </article>
   );
 }
+
+export const KanbanCard = memo(KanbanCardView);

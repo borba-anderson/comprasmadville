@@ -186,21 +186,21 @@ export default function Painel() {
 
         {isReadOnly && (
           <div className="mb-6 px-4 py-3 surface-card flex items-center gap-2.5 text-secondary-fg">
-            <FileText className="w-4 h-4 text-blue-600 shrink-0" strokeWidth={1.75} />
+            <FileText className="w-4 h-4 text-info shrink-0" strokeWidth={1.75} />
             <span className="text-[13px]">
               <strong className="font-medium">Modo visualização:</strong> Você está vendo apenas as suas requisições.
             </span>
           </div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-8">
-          <StatsCard title="Total" value={stats.total} icon={FileText} />
-          <StatsCard title="Pendentes" value={stats.pendente} variant="warning" icon={Clock} />
-          <StatsCard title="Em Análise" value={stats.em_analise} variant="info" icon={TrendingUp} />
-          <StatsCard title="Aprovados" value={stats.aprovado} variant="success" icon={CheckCircle} />
-          <StatsCard title="Cotando" value={stats.cotando} variant="primary" icon={Package} />
-          <StatsCard title="Comprados" value={stats.comprado} variant="success" icon={ShoppingCart} />
-          <StatsCard title="Rejeitados" value={stats.rejeitado} variant="danger" icon={XCircle} />
+        <div className="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-7 gap-3 mb-8">
+          <StatsCard loading={isLoading} title="Total" value={stats.total} icon={FileText} />
+          <StatsCard loading={isLoading} title="Pendentes" value={stats.pendente} variant="warning" icon={Clock} />
+          <StatsCard loading={isLoading} title="Em Análise" value={stats.em_analise} variant="info" icon={TrendingUp} />
+          <StatsCard loading={isLoading} title="Aprovados" value={stats.aprovado} variant="success" icon={CheckCircle} />
+          <StatsCard loading={isLoading} title="Cotando" value={stats.cotando} variant="primary" icon={Package} />
+          <StatsCard loading={isLoading} title="Comprados" value={stats.comprado} variant="success" icon={ShoppingCart} />
+          <StatsCard loading={isLoading} title="Rejeitados" value={stats.rejeitado} variant="danger" icon={XCircle} />
         </div>
 
         <Tabs defaultValue="requisicoes" className="space-y-5">
