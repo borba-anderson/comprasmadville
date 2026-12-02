@@ -49,9 +49,10 @@ export function Header({ showSidebarTrigger = false, compact = false, brandBar =
 
   return (
     <>
+      {!brandBar && <div aria-hidden="true" className="h-16 shrink-0" />}
       <header
         className={cn(
-          "sticky top-0 z-50 w-full",
+          "fixed inset-x-0 top-0 z-50 w-full",
           brandBar
             ? "bg-primary text-primary-foreground shadow-sm"
             : "border-b border-[hsl(var(--border-subtle))] ios-material"
@@ -60,7 +61,7 @@ export function Header({ showSidebarTrigger = false, compact = false, brandBar =
         <div
           className={cn(
             "flex items-center gap-2 px-3 sm:gap-3 sm:px-5 lg:px-6 safe-x",
-            brandBar ? "h-14" : "h-16"
+            brandBar ? "h-[var(--app-header-height,3.5rem)]" : "h-16"
           )}
         >
           {showSidebarTrigger && (

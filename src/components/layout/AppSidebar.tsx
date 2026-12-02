@@ -108,7 +108,7 @@ export function AppSidebar() {
   return (
     <Sidebar
       collapsible="icon"
-      className="top-14 !h-[calc(100svh-3.5rem)] border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
+      className="top-[var(--app-header-height,3.5rem)] bottom-0 !h-auto border-r border-sidebar-border bg-sidebar text-sidebar-foreground"
     >
       <SidebarContent className="gap-0 bg-sidebar px-0 py-3">
         {!collapsed && (
