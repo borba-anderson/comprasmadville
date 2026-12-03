@@ -131,7 +131,7 @@ export function TrendChart({ requisicoes }: TrendChartProps) {
   return (
     <Card>
       <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-base font-medium flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-primary" />
             Tendência Semanal de Requisições
@@ -143,8 +143,8 @@ export function TrendChart({ requisicoes }: TrendChartProps) {
             </div>
             <div className={cn(
               'flex items-center gap-1 px-2 py-1 rounded-full text-sm font-medium',
-              trend > 5 && 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
-              trend < -5 && 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+              trend > 5 && 'bg-success/10 text-success',
+              trend < -5 && 'bg-destructive/10 text-destructive',
               trend >= -5 && trend <= 5 && 'bg-muted text-muted-foreground'
             )}>
               {trend > 5 ? (
@@ -169,21 +169,21 @@ export function TrendChart({ requisicoes }: TrendChartProps) {
                   <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="colorValor" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="hsl(142 76% 36%)" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="hsl(142 76% 36%)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="hsl(var(--success))" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="hsl(var(--success))" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
               <XAxis 
                 dataKey="week" 
-                tick={{ fontSize: 11 }}
+                tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
                 tickLine={false}
                 axisLine={false}
                 className="text-muted-foreground"
               />
               <YAxis 
                 yAxisId="left"
-                tick={{ fontSize: 11 }}
+                tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
                 tickLine={false}
                 axisLine={false}
                 className="text-muted-foreground"
@@ -191,7 +191,7 @@ export function TrendChart({ requisicoes }: TrendChartProps) {
               <YAxis 
                 yAxisId="right"
                 orientation="right"
-                tick={{ fontSize: 11 }}
+                tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
                 tickLine={false}
                 axisLine={false}
                 tickFormatter={(value) => formatCurrency(value)}
@@ -203,7 +203,7 @@ export function TrendChart({ requisicoes }: TrendChartProps) {
                   borderColor: 'hsl(var(--border))',
                   borderRadius: '8px',
                 }}
-                labelStyle={{ fontWeight: 600 }}
+                labelStyle={{ fontWeight: 600, color: 'hsl(var(--foreground))' }}
                 formatter={(value: number, name: string) => {
                   if (name === 'Valor Total') return [formatCurrency(value), name];
                   return [value, name];
@@ -228,7 +228,7 @@ export function TrendChart({ requisicoes }: TrendChartProps) {
                 type="monotone"
                 dataKey="recebido"
                 name="Recebidas"
-                stroke="hsl(142 76% 36%)"
+                stroke="hsl(var(--success))"
                 strokeWidth={2}
                 dot={{ r: 3 }}
                 activeDot={{ r: 5 }}
@@ -238,7 +238,7 @@ export function TrendChart({ requisicoes }: TrendChartProps) {
                 type="monotone"
                 dataKey="pendente"
                 name="Pendentes"
-                stroke="hsl(38 92% 50%)"
+                stroke="hsl(var(--warning))"
                 strokeWidth={2}
                 strokeDasharray="5 5"
                 dot={{ r: 3 }}
@@ -248,7 +248,7 @@ export function TrendChart({ requisicoes }: TrendChartProps) {
                 type="monotone"
                 dataKey="valor"
                 name="Valor Total"
-                stroke="hsl(262 83% 58%)"
+                stroke="hsl(var(--status-cotando))"
                 strokeWidth={2}
                 dot={{ r: 3 }}
               />
@@ -257,34 +257,34 @@ export function TrendChart({ requisicoes }: TrendChartProps) {
         </div>
 
         {/* Status breakdown summary */}
-        <div className="grid grid-cols-5 gap-2 mt-4 pt-4 border-t">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4 pt-4 border-t">
           <div className="text-center">
             <div className="text-xs text-muted-foreground">Pendentes</div>
-            <div className="text-sm font-semibold text-amber-600">
+            <div className="text-sm font-semibold text-warning">
               {chartData.reduce((sum, d) => sum + d.pendente, 0)}
             </div>
           </div>
           <div className="text-center">
             <div className="text-xs text-muted-foreground">Aprovados</div>
-            <div className="text-sm font-semibold text-blue-600">
+            <div className="text-sm font-semibold text-info">
               {chartData.reduce((sum, d) => sum + d.aprovado, 0)}
             </div>
           </div>
           <div className="text-center">
             <div className="text-xs text-muted-foreground">Comprados</div>
-            <div className="text-sm font-semibold text-purple-600">
+            <div className="text-sm font-semibold text-status-cotando">
               {chartData.reduce((sum, d) => sum + d.comprado, 0)}
             </div>
           </div>
           <div className="text-center">
             <div className="text-xs text-muted-foreground">Recebidos</div>
-            <div className="text-sm font-semibold text-emerald-600">
+            <div className="text-sm font-semibold text-success">
               {chartData.reduce((sum, d) => sum + d.recebido, 0)}
             </div>
           </div>
           <div className="text-center">
             <div className="text-xs text-muted-foreground">Rejeitados</div>
-            <div className="text-sm font-semibold text-red-600">
+            <div className="text-sm font-semibold text-destructive">
               {chartData.reduce((sum, d) => sum + d.rejeitado, 0)}
             </div>
           </div>

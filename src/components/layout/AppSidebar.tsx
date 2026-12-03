@@ -156,7 +156,7 @@ export function AppSidebar() {
                     className={cn(
                       "flex h-10 w-full justify-start rounded-none items-center gap-3 px-4 py-2 text-left text-[13px] font-medium transition-colors",
                       isOpen
-                        ? "text-sidebar-accent-foreground"
+                        ? "text-sidebar-accent-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                         : "text-sidebar-foreground/90 hover:bg-sidebar-accent/70 hover:text-sidebar-accent-foreground"
                     )}
                   >
@@ -218,7 +218,7 @@ export function AppSidebar() {
           onClick={toggleSidebar}
           aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
           className={cn(
-            "flex h-8 items-center justify-center rounded-md bg-sidebar-accent text-sidebar-foreground/80 transition-colors hover:text-sidebar-accent-foreground",
+            "flex h-8 px-0 items-center justify-center rounded-md bg-sidebar-accent text-sidebar-foreground/80 transition-colors hover:text-sidebar-accent-foreground",
             collapsed ? "w-full" : "ml-auto w-9"
           )}
         >

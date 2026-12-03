@@ -72,7 +72,7 @@ function KanbanCardView({ req, onClick, onDragStart, onDragEnd, dragging }: Kanb
         <div
           className={cn(
             'mt-2 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium',
-            atrasado ? 'bg-red-100 text-red-700' : 'bg-muted text-[hsl(var(--text-tertiary))]'
+            atrasado ? 'bg-destructive/10 text-destructive' : 'bg-muted text-[hsl(var(--text-tertiary))]'
           )}
         >
           <CalendarClock className="h-3 w-3" /> {prazo}

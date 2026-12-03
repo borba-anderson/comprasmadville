@@ -1,5 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchRequisicoes } from '@/lib/requisicoesData';
 import { useToast } from '@/hooks/use-toast';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -20,16 +21,13 @@ export default function Workspace() {
 
   const carregar = async () => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('requisicoes')
-      .select('*')
-      .order('created_at', { ascending: false });
-    setLoading(false);
-    if (error) {
-      toast({ title: 'Erro ao carregar', description: error.message, variant: 'destructive' });
-      return;
+    try {
+      setReqs(await fetchRequisicoes());
+    } catch {
+      toast({ title: 'Erro ao carregar', description: 'Não foi possível atualizar os pedidos.', variant: 'destructive' });
+    } finally {
+      setLoading(false);
     }
-    setReqs((data ?? []) as unknown as KanbanRequisicao[]);
   };
 
   useEffect(() => {

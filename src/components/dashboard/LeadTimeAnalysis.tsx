@@ -118,17 +118,17 @@ export function LeadTimeAnalysis({ requisicoes }: LeadTimeAnalysisProps) {
   }, [requisicoes]);
 
   const getColorForDays = (days: number) => {
-    if (days <= 3) return 'text-emerald-600 bg-emerald-50';
-    if (days <= 7) return 'text-amber-600 bg-amber-50';
-    return 'text-red-600 bg-red-50';
+    if (days <= 3) return 'text-success bg-success/10';
+    if (days <= 7) return 'text-warning bg-warning/10';
+    return 'text-destructive bg-destructive/10';
   };
 
   if (leadTimes.length === 0) {
     return (
-      <div className="bg-card rounded-xl border border-border/50 p-6">
+      <div className="bg-card rounded-lg border border-border/50 p-6">
         <div className="flex items-center gap-3 mb-4">
-          <div className="w-10 h-10 bg-cyan-50 rounded-xl flex items-center justify-center">
-            <Clock className="w-5 h-5 text-cyan-600" />
+          <div className="w-10 h-10 bg-info/10 rounded-lg flex items-center justify-center">
+            <Clock className="w-5 h-5 text-info" />
           </div>
           <div>
             <h4 className="font-semibold">Lead Time por Etapa</h4>
@@ -143,10 +143,10 @@ export function LeadTimeAnalysis({ requisicoes }: LeadTimeAnalysisProps) {
   }
 
   return (
-    <div className="bg-card rounded-xl border border-border/50 p-6">
+    <div className="bg-card rounded-lg border border-border/50 p-6">
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-10 h-10 bg-cyan-50 rounded-xl flex items-center justify-center">
-          <Clock className="w-5 h-5 text-cyan-600" />
+        <div className="w-10 h-10 bg-info/10 rounded-lg flex items-center justify-center">
+          <Clock className="w-5 h-5 text-info" />
         </div>
         <div>
           <h4 className="font-semibold">Lead Time por Etapa</h4>
@@ -167,7 +167,7 @@ export function LeadTimeAnalysis({ requisicoes }: LeadTimeAnalysisProps) {
                   <TrendingUp className="w-4 h-4 text-primary" />
                 )}
               </div>
-              <div className="flex items-center text-xs text-muted-foreground">
+              <div className="flex flex-wrap items-center text-xs text-muted-foreground">
                 <span className="capitalize">{step.from.replace('_', ' ')}</span>
                 <ArrowRight className="w-3 h-3 mx-1" />
                 <span className="capitalize">{step.to.replace('_', ' ')}</span>
@@ -175,7 +175,7 @@ export function LeadTimeAnalysis({ requisicoes }: LeadTimeAnalysisProps) {
               </div>
             </div>
             <div
-              className={`px-3 py-2 rounded-lg text-sm font-bold ${getColorForDays(step.avgDays)}`}
+              className={`shrink-0 px-3 py-2 rounded-lg text-sm font-semibold whitespace-nowrap ${getColorForDays(step.avgDays)}`}
             >
               {step.avgDays.toFixed(1)} dias
             </div>
@@ -184,17 +184,17 @@ export function LeadTimeAnalysis({ requisicoes }: LeadTimeAnalysisProps) {
       </div>
 
       {/* Legend */}
-      <div className="flex gap-4 mt-6 pt-4 border-t text-xs text-muted-foreground">
+      <div className="flex flex-wrap gap-4 mt-6 pt-4 border-t text-xs text-muted-foreground">
         <div className="flex items-center gap-1">
-          <div className="w-2 h-2 rounded-full bg-emerald-500" />
+          <div className="w-2 h-2 rounded-full bg-success" />
           <span>{'≤'} 3 dias</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-2 h-2 rounded-full bg-amber-500" />
+          <div className="w-2 h-2 rounded-full bg-warning" />
           <span>4-7 dias</span>
         </div>
         <div className="flex items-center gap-1">
-          <div className="w-2 h-2 rounded-full bg-red-500" />
+          <div className="w-2 h-2 rounded-full bg-destructive" />
           <span>{'>'} 7 dias</span>
         </div>
       </div>

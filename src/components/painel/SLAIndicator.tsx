@@ -66,8 +66,8 @@ export function SLAIndicator({ requisicao, compact = false }: SLAIndicatorProps)
             <span
               className={cn(
                 'inline-flex items-center justify-center w-6 h-6 rounded-full text-xs',
-                status === 'critical' && 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400',
-                status === 'warning' && 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400',
+                status === 'critical' && 'bg-destructive/10 text-destructive',
+                status === 'warning' && 'bg-warning/10 text-warning',
                 status === 'ok' && 'bg-muted text-muted-foreground'
               )}
             >
@@ -89,8 +89,8 @@ export function SLAIndicator({ requisicao, compact = false }: SLAIndicatorProps)
           <span
             className={cn(
               'inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium',
-              status === 'critical' && 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-400',
-              status === 'warning' && 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400',
+              status === 'critical' && 'bg-destructive/10 text-destructive',
+              status === 'warning' && 'bg-warning/10 text-warning',
               status === 'ok' && 'bg-muted text-muted-foreground'
             )}
           >

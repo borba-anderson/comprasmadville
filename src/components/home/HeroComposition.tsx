@@ -30,10 +30,10 @@ const Dot = ({ c }: { c: string }) => <span className={`w-2 h-2 rounded-full ${c
 
 const WindowChrome = ({ title }: { title: string }) => (
   <div className="flex items-center gap-2 px-3.5 py-2.5 border-b border-border/70 bg-card/70">
-    <Dot c="bg-rose-300" />
-    <Dot c="bg-amber-300" />
-    <Dot c="bg-emerald-300" />
-    <div className="ml-2 text-[10.5px] font-medium text-muted-foreground tracking-tight">{title}</div>
+    <Dot c="bg-destructive/10" />
+    <Dot c="bg-warning/10" />
+    <Dot c="bg-primary/10" />
+    <div className="ml-2 text-[10.5px] font-medium text-muted-foreground tracking-normal">{title}</div>
   </div>
 );
 
@@ -48,9 +48,9 @@ function DashboardPanel() {
         <div className="flex items-center justify-between">
           <div>
             <div className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">Spend overview</div>
-            <div className="text-[18px] font-bold text-foreground tracking-tight tabular-nums mt-0.5">R$ 1.284.520</div>
+            <div className="text-[18px] font-bold text-foreground tracking-normal tabular-nums mt-0.5">R$ 1.284.520</div>
           </div>
-          <div className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-md">
+          <div className="flex items-center gap-1 text-[10px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded-md">
             <TrendingUp size={10} /> +12,4%
           </div>
         </div>
@@ -60,7 +60,7 @@ function DashboardPanel() {
           {[40, 65, 50, 78, 60, 92, 70, 85, 55, 95, 72, 88].map((h, i) => (
             <div key={i} className="relative flex-1 rounded-sm bg-muted overflow-hidden">
               <div
-                className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-emerald-500 to-emerald-400"
+                className="absolute bottom-0 left-0 right-0 bg-primary"
                 style={{ height: `${h}%` }}
               />
             </div>
@@ -93,9 +93,9 @@ function RequisicoesPanel() {
     { id: "#REQ-2838", who: "Diego R.", val: "R$ 3.220", st: "Aprovada", c: "emerald" },
   ];
   const cmap: Record<string, string> = {
-    emerald: "bg-emerald-50 text-emerald-700",
-    amber: "bg-amber-50 text-amber-700",
-    sky: "bg-sky-50 text-sky-700",
+    emerald: "bg-primary/10 text-primary",
+    amber: "bg-warning/10 text-warning",
+    sky: "bg-info/10 text-info",
   };
 
   return (
@@ -116,7 +116,7 @@ function RequisicoesPanel() {
           {rows.map((r) => (
             <div key={r.id} className="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-muted">
               <div className="flex items-center gap-2">
-                <div className="w-1 h-6 rounded-full bg-emerald-500/70" />
+                <div className="w-1 h-6 rounded-full bg-primary/70" />
                 <div>
                   <div className="text-[11px] font-semibold text-foreground tabular-nums">{r.id}</div>
                   <div className="text-[9.5px] text-muted-foreground">{r.who}</div>
@@ -138,23 +138,23 @@ function RequisicoesPanel() {
 function AIPanel() {
   return (
     <div className="w-[280px] rounded-2xl bg-card/95 backdrop-blur-xl border border-border/80 shadow-[0_35px_90px_-25px_rgba(0,134,81,0.35)] overflow-hidden">
-      <div className="px-3.5 py-2.5 border-b border-border bg-gradient-to-r from-emerald-50/80 to-white flex items-center gap-2">
-        <div className="w-5 h-5 rounded-md bg-emerald-500 flex items-center justify-center">
-          <Sparkles size={11} className="text-white" />
+      <div className="px-3.5 py-2.5 border-b border-border bg-primary/5 flex items-center gap-2">
+        <div className="w-5 h-5 rounded-md bg-primary flex items-center justify-center">
+          <Sparkles size={11} className="text-primary-foreground" />
         </div>
-        <span className="text-[10.5px] font-bold text-foreground tracking-tight">AI Insight</span>
-        <span className="ml-auto text-[8.5px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">LIVE</span>
+        <span className="text-[10.5px] font-bold text-foreground tracking-normal">AI Insight</span>
+        <span className="ml-auto text-[8.5px] font-semibold text-primary bg-primary/10 px-1.5 py-0.5 rounded">DEMO</span>
       </div>
       <div className="p-3.5 space-y-2.5">
         <div className="text-[11px] leading-snug text-foreground">
-          Detectada oportunidade de <span className="font-semibold text-emerald-700">economia de 8,2%</span> no
+          Detectada oportunidade de <span className="font-semibold text-primary">economia de 8,2%</span> no
           fornecedor #142 com base no histórico de cotações.
         </div>
         <div className="flex items-baseline gap-1.5">
-          <span className="text-[22px] font-bold text-foreground tracking-tight tabular-nums">R$ 18.420</span>
+          <span className="text-[22px] font-bold text-foreground tracking-normal tabular-nums">R$ 18.420</span>
           <span className="text-[10px] font-medium text-muted-foreground">economia projetada</span>
         </div>
-        <button className="w-full text-[10.5px] font-semibold text-white bg-foreground hover:bg-foreground/90 transition-colors rounded-md h-7 flex items-center justify-center gap-1.5">
+        <button className="w-full text-[10.5px] font-semibold text-primary-foreground bg-foreground hover:bg-foreground/90 transition-colors rounded-md h-7 flex items-center justify-center gap-1.5">
           Aplicar sugestão <ArrowUpRight size={11} />
         </button>
       </div>
@@ -186,14 +186,14 @@ function FloatingKPI({
       className={`absolute z-30 px-3 py-2.5 rounded-xl bg-card/95 backdrop-blur-xl border border-border/80 shadow-[0_15px_45px_-15px_rgba(15,23,42,0.35)] ${className}`}
     >
       <div className="flex items-center gap-2">
-        <div className="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center">
-          <Icon size={13} className="text-emerald-600" />
+        <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+          <Icon size={13} className="text-primary" />
         </div>
         <div>
           <div className="text-[9px] font-semibold text-muted-foreground uppercase tracking-wider">{label}</div>
           <div className="flex items-baseline gap-1">
-            <span className="text-[13px] font-bold text-foreground tabular-nums tracking-tight">{value}</span>
-            {trend && <span className="text-[9px] font-semibold text-emerald-600">{trend}</span>}
+            <span className="text-[13px] font-bold text-foreground tabular-nums tracking-normal">{value}</span>
+            {trend && <span className="text-[9px] font-semibold text-primary">{trend}</span>}
           </div>
         </div>
       </div>
@@ -249,14 +249,15 @@ export function HeroComposition() {
       className="relative w-full h-[520px] hidden lg:block"
       style={{ perspective: 1400 }}
     >
+      <span className="absolute bottom-0 inset-x-0 text-center text-xs text-muted-foreground">Demonstração · dados ilustrativos</span>
       <motion.div
         style={{ rotateX: rotX, rotateY: rotY, transformStyle: "preserve-3d" }}
         transition={spring}
         className="absolute inset-0"
       >
         {/* soft glows */}
-        <div className="absolute top-10 right-10 w-[380px] h-[380px] bg-emerald-400/15 rounded-full blur-3xl" />
-        <div className="absolute bottom-10 left-20 w-[300px] h-[300px] bg-muted-foreground/20 rounded-full blur-3xl" />
+
+
 
         {/* BACK panel — dashboard */}
         <motion.div

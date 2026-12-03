@@ -11,6 +11,8 @@ import { Requisicao, ValorHistorico } from '@/types';
 import { ExpandableRow } from './ExpandableRow';
 import { ViewMode } from './types';
 import { SortConfig, SortField } from './hooks/useSorting';
+import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 
 interface RequisicaoTableProps {
@@ -52,12 +54,12 @@ function SortableHeader({ field, label, sortConfig, onSort, className }: Sortabl
   return (
     <TableHead 
       className={cn(
-        'font-semibold text-foreground/80 cursor-pointer select-none hover:bg-muted/70 transition-colors',
+        'font-semibold text-foreground/80 select-none hover:bg-muted/70 transition-colors',
         className
       )}
-      onClick={() => onSort(field)}
+      aria-sort={isActive ? (sortConfig.direction === 'desc' ? 'descending' : 'ascending') : 'none'}
     >
-      <div className="flex items-center gap-1 justify-center">
+      <Button variant="ghost" onClick={() => onSort(field)} className={cn("h-8 w-full px-0 justify-start text-xs font-semibold", className?.includes("text-right") && "justify-end", className?.includes("text-center") && "justify-center")}>
         <span>{label}</span>
         {isActive ? (
           sortConfig.direction === 'desc' ? (
@@ -68,7 +70,7 @@ function SortableHeader({ field, label, sortConfig, onSort, className }: Sortabl
         ) : (
           <ArrowUpDown className="w-3 h-3 text-muted-foreground/50" />
         )}
-      </div>
+      </Button>
     </TableHead>
   );
 }
@@ -97,10 +99,7 @@ export function RequisicaoTable({
   const hasMultiSelect = isItemSelected && onToggleItem && onToggleAll;
   if (isLoading) {
     return (
-      <div className="p-12 text-center">
-        <div className="spinner w-10 h-10 mx-auto mb-4 border-primary" />
-        <p className="text-muted-foreground">Carregando requisições...</p>
-      </div>
+      <div className="space-y-3 p-4" aria-label="Carregando requisições">{Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
     );
   }
 
@@ -120,10 +119,10 @@ export function RequisicaoTable({
 
   return (
     <div className="overflow-x-auto rounded-lg border border-border/60">
-      <Table className="table-fixed">
+      <Table className="table-fixed min-w-[1460px]">
         <TableHeader>
           <TableRow className={cn(
-            'bg-muted/50 hover:bg-muted/50 border-b-2 border-border/80',
+            'bg-muted/50 hover:bg-muted/50 border-b border-border/80',
             isCompact ? 'text-xs' : 'text-sm'
           )}>
             {/* Select All Checkbox */}
@@ -176,7 +175,7 @@ export function RequisicaoTable({
               label="Status" 
               sortConfig={sortConfig} 
               onSort={onSort}
-              className="text-center w-28"
+              className="text-center w-32"
             />
             <SortableHeader 
               field="comprador_nome" 
@@ -190,7 +189,7 @@ export function RequisicaoTable({
               label="Fornecedor" 
               sortConfig={sortConfig} 
               onSort={onSort}
-              className="text-center w-28"
+              className="text-center w-32"
             />
             <SortableHeader 
               field="previsao_entrega" 

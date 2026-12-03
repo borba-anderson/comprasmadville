@@ -38,8 +38,8 @@ function DrillDownTable({
   formatDate: (d: string) => string;
 }) {
   return (
-    <div className="bg-card rounded-xl border border-border/50 overflow-hidden">
-      <table className="w-full text-sm">
+    <div className="bg-card rounded-lg border border-border overflow-x-auto">
+      <table className="w-full min-w-[700px] text-sm">
         <thead className="bg-muted/50">
           <tr>
             <th className="text-left px-4 py-3 font-medium">Protocolo</th>
@@ -284,7 +284,7 @@ export function GastosDashboard({ requisicoes, onDrillDown }: GastosDashboardPro
               <ArrowLeft className="w-5 h-5" />
             </Button>
             <div>
-              <h2 className="text-xl font-semibold tracking-tight">{activeDrillDown.label}</h2>
+              <h2 className="text-xl font-semibold tracking-normal">{activeDrillDown.label}</h2>
               <p className="text-muted-foreground text-sm">
                 {activeDrillDown.requests.length} requisições • Total: {formatCurrency(totalValor)}
               </p>
@@ -302,9 +302,9 @@ export function GastosDashboard({ requisicoes, onDrillDown }: GastosDashboardPro
   return (
     <div className="space-y-6">
       {/* Header + Filters */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="flex flex-col gap-4">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">Procurement Intelligence</h2>
+          <h2 className="text-2xl font-semibold tracking-normal">Procurement Intelligence</h2>
           <p className="text-muted-foreground text-sm mt-1">Plataforma estratégica de gestão de compras</p>
         </div>
         <DashboardFilters
@@ -325,30 +325,30 @@ export function GastosDashboard({ requisicoes, onDrillDown }: GastosDashboardPro
       {/* Tabbed dashboard layers */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-5 h-11 bg-muted/80 border border-border">
-          <TabsTrigger value="executive" className="gap-1.5 text-xs">
+          <TabsTrigger value="executive" aria-label="Visão Geral" className="gap-1.5 text-xs">
             <Gauge className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Visão Geral</span>
           </TabsTrigger>
-          <TabsTrigger value="financial" className="gap-1.5 text-xs">
+          <TabsTrigger value="financial" aria-label="Financeiro" className="gap-1.5 text-xs">
             <BarChart3 className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Financeiro</span>
           </TabsTrigger>
-          <TabsTrigger value="supplier" className="gap-1.5 text-xs">
+          <TabsTrigger value="supplier" aria-label="Fornecedores" className="gap-1.5 text-xs">
             <Truck className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Fornecedores</span>
           </TabsTrigger>
-          <TabsTrigger value="operational" className="gap-1.5 text-xs">
+          <TabsTrigger value="operational" aria-label="Operacional" className="gap-1.5 text-xs">
             <Settings className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Operacional</span>
           </TabsTrigger>
-          <TabsTrigger value="predictive" className="gap-1.5 text-xs">
+          <TabsTrigger value="predictive" aria-label="Preditivo" className="gap-1.5 text-xs">
             <Brain className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Preditivo</span>
           </TabsTrigger>
         </TabsList>
 
         {/* Visão Geral — apenas o essencial estratégico */}
-        <TabsContent value="executive" className="space-y-8 mt-8">
+        <TabsContent value="executive" aria-label="Visão Geral" className="space-y-8 mt-8">
           <TrendChart requisicoes={filteredRequisicoes} />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <ProcessFunnel requisicoes={filteredRequisicoes} onDrillDown={handleDrillDownStatus} />
@@ -357,7 +357,7 @@ export function GastosDashboard({ requisicoes, onDrillDown }: GastosDashboardPro
         </TabsContent>
 
         {/* Financeiro — economia + spend em foco */}
-        <TabsContent value="financial" className="space-y-8 mt-8">
+        <TabsContent value="financial" aria-label="Financeiro" className="space-y-8 mt-8">
           <SpendIntelligence requisicoes={filteredRequisicoes} />
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             <EconomiaSummary requisicoes={filteredRequisicoes} />
@@ -367,19 +367,19 @@ export function GastosDashboard({ requisicoes, onDrillDown }: GastosDashboardPro
         </TabsContent>
 
         {/* Fornecedores */}
-        <TabsContent value="supplier" className="space-y-8 mt-8">
+        <TabsContent value="supplier" aria-label="Fornecedores" className="space-y-8 mt-8">
           <SupplierPerformance requisicoes={filteredRequisicoes} />
           <GastosPorSolicitanteBars requisicoes={filteredRequisicoes} onSolicitanteClick={handleSolicitanteClick} />
         </TabsContent>
 
         {/* Operacional */}
-        <TabsContent value="operational" className="space-y-8 mt-8">
+        <TabsContent value="operational" aria-label="Operacional" className="space-y-8 mt-8">
           <OperationalEfficiency requisicoes={filteredRequisicoes} />
           <AlertasInteligentes requisicoes={filteredRequisicoes} totalGasto={filteredRequisicoes.reduce((s, r) => s + (r.valor || 0), 0)} tendencia={0} />
         </TabsContent>
 
         {/* Preditivo */}
-        <TabsContent value="predictive" className="space-y-6 mt-8">
+        <TabsContent value="predictive" aria-label="Preditivo" className="space-y-6 mt-8">
           <PredictiveInsights requisicoes={filteredRequisicoes} />
         </TabsContent>
       </Tabs>

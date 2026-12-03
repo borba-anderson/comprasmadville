@@ -19,15 +19,15 @@ const FUNNEL_STAGES: { status: RequisicaoStatus; label: string }[] = [
 ];
 
 const COLORS: Record<RequisicaoStatus, string> = {
-  pendente: 'bg-amber-500',
-  em_analise: 'bg-blue-500',
-  aprovado: 'bg-emerald-500',
-  cotando: 'bg-violet-500',
-  comprado: 'bg-cyan-500',
-  em_entrega: 'bg-blue-400',
-  recebido: 'bg-emerald-600',
-  rejeitado: 'bg-red-500',
-  cancelado: 'bg-muted0',
+  pendente: 'bg-warning',
+  em_analise: 'bg-info',
+  aprovado: 'bg-success',
+  cotando: 'bg-primary',
+  comprado: 'bg-info',
+  em_entrega: 'bg-info',
+  recebido: 'bg-success',
+  rejeitado: 'bg-destructive',
+  cancelado: 'bg-muted-foreground',
 };
 
 export function ProcessFunnel({ requisicoes, onDrillDown }: ProcessFunnelProps) {
@@ -94,11 +94,11 @@ export function ProcessFunnel({ requisicoes, onDrillDown }: ProcessFunnelProps) 
   };
 
   return (
-    <div className="bg-card rounded-xl border border-border/50 p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="bg-card rounded-lg border border-border/50 p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-violet-50 rounded-xl flex items-center justify-center">
-            <Layers className="w-5 h-5 text-violet-600" />
+          <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
+            <Layers className="w-5 h-5 text-primary" />
           </div>
           <div>
             <h4 className="font-semibold">Funil do Processo</h4>
@@ -140,8 +140,8 @@ export function ProcessFunnel({ requisicoes, onDrillDown }: ProcessFunnelProps) 
                   className={`absolute left-0 top-0 h-full rounded-md transition-all duration-300 group-hover:opacity-80 ${COLORS[stage.status]}`}
                   style={{ width: `${Math.max(stage.width, 2)}%` }}
                 />
-                <div className="absolute inset-0 flex items-center px-3">
-                  <span className="text-sm font-semibold text-white drop-shadow-sm">
+                <div className="absolute inset-0 flex items-center justify-end px-3">
+                  <span className="text-sm font-semibold text-foreground">
                     {stage.count}
                   </span>
                 </div>
@@ -160,13 +160,13 @@ export function ProcessFunnel({ requisicoes, onDrillDown }: ProcessFunnelProps) 
       {/* Rejected/Cancelled Summary */}
       <div className="flex gap-4 mt-6 pt-4 border-t">
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-red-500" />
+          <div className="w-3 h-3 rounded-full bg-destructive" />
           <span className="text-xs text-muted-foreground">
             {requisicoes.filter((r) => r.status === 'rejeitado').length} rejeitadas
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded-full bg-muted0" />
+          <div className="w-3 h-3 rounded-full bg-muted-foreground" />
           <span className="text-xs text-muted-foreground">
             {requisicoes.filter((r) => r.status === 'cancelado').length} canceladas
           </span>

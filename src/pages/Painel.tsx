@@ -2,6 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileText, DollarSign } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { fetchRequisicoes as fetchAllRequisicoes } from "@/lib/requisicoesData";
 import { StatsCard } from "@/components/StatsCard";
 import { GastosDashboard } from "@/components/dashboard";
 import {
@@ -71,14 +72,7 @@ export default function Painel() {
         if (!silent) setIsLoading(true);
         setIsRefreshing(true);
 
-        const { data, error } = await supabase
-          .from("requisicoes")
-          .select("*")
-          .order("created_at", { ascending: false });
-
-        if (error) throw error;
-
-        const requisicaoData = (data || []) as Requisicao[];
+        const requisicaoData = await fetchAllRequisicoes();
         setRequisicoes(requisicaoData);
 
         const newStats: RequisicaoStats = {
@@ -193,7 +187,7 @@ export default function Painel() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-4 2xl:grid-cols-7 gap-3 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 mb-8">
           <StatsCard loading={isLoading} title="Total" value={stats.total} icon={FileText} />
           <StatsCard loading={isLoading} title="Pendentes" value={stats.pendente} variant="warning" icon={Clock} />
           <StatsCard loading={isLoading} title="Em Análise" value={stats.em_analise} variant="info" icon={TrendingUp} />

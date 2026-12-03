@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Requisicao } from "@/types";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AlertTriangle, CheckCircle2, Clock, Flame, ArrowRight, Truck } from "lucide-react";
 
@@ -48,7 +49,7 @@ export function PriorityDecisions({ reqs, limit = 5, loading = false }: Props) {
           reqId: r.id,
           priority: 1,
           icon: Flame,
-          iconBg: "bg-red-50 text-red-600",
+          iconBg: "bg-destructive/10 text-destructive",
           title: `Aprovar urgente · ${r.item_nome}`,
           detail: `${r.solicitante_nome} — ${r.solicitante_setor}`,
           actionLabel: "Revisar",
@@ -73,7 +74,7 @@ export function PriorityDecisions({ reqs, limit = 5, loading = false }: Props) {
           reqId: r.id,
           priority: 2,
           icon: AlertTriangle,
-          iconBg: "bg-amber-50 text-amber-700",
+          iconBg: "bg-warning/10 text-warning",
           title: `Resolver atraso · ${r.fornecedor_nome || "Fornecedor"}`,
           detail: `${r.item_nome} • ${days}d em atraso`,
           actionLabel: "Acionar",
@@ -97,7 +98,7 @@ export function PriorityDecisions({ reqs, limit = 5, loading = false }: Props) {
           reqId: r.id,
           priority: 3,
           icon: Truck,
-          iconBg: "bg-blue-50 text-blue-700",
+          iconBg: "bg-info/10 text-info",
           title: `Confirmar recebimento iminente · ${r.item_nome}`,
           detail: `${r.fornecedor_nome || "—"}`,
           actionLabel: "Acompanhar",
@@ -125,8 +126,8 @@ export function PriorityDecisions({ reqs, limit = 5, loading = false }: Props) {
   if (decisions.length === 0) {
     return (
       <div className="card-elevated-static p-5 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-lg bg-emerald-50 flex items-center justify-center">
-          <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+        <div className="w-9 h-9 rounded-lg bg-success/10 flex items-center justify-center">
+          <CheckCircle2 className="w-4 h-4 text-success" />
         </div>
         <div>
           <div className="text-[13px] font-semibold text-foreground">Sem decisões pendentes</div>
@@ -141,7 +142,7 @@ export function PriorityDecisions({ reqs, limit = 5, loading = false }: Props) {
       <div className="flex items-center justify-between px-5 py-4 border-b border-border">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-foreground flex items-center justify-center">
-            <Clock className="w-3.5 h-3.5 text-white" />
+            <Clock className="w-3.5 h-3.5 text-background" />
           </div>
           <div>
             <div className="text-[13px] font-semibold text-foreground">Decisões prioritárias</div>
@@ -158,48 +159,48 @@ export function PriorityDecisions({ reqs, limit = 5, loading = false }: Props) {
           return (
             <li
               key={d.id}
-              className="group relative flex items-center gap-3 px-5 py-3.5 hover:bg-[hsl(var(--surface-2))]/60 transition-colors"
+              className="group relative flex flex-wrap sm:flex-nowrap items-center gap-3 px-5 py-3.5 hover:bg-[hsl(var(--surface-2))]/60 transition-colors"
               style={{ animation: `fadeIn .35s ease-out ${idx * 40}ms backwards` }}
             >
               <div
                 className={cn(
                   "absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full",
-                  d.priority === 1 && "bg-red-500",
-                  d.priority === 2 && "bg-amber-500",
-                  d.priority === 3 && "bg-blue-500",
+                  d.priority === 1 && "bg-destructive",
+                  d.priority === 2 && "bg-warning",
+                  d.priority === 3 && "bg-info",
                 )}
               />
               <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0", d.iconBg)}>
                 <Icon className="w-4 h-4" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="flex items-baseline gap-2">
-                  <span className="text-[13px] font-semibold text-foreground truncate">{d.title}</span>
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className="text-[13px] font-semibold text-foreground break-words">{d.title}</span>
                   {d.badge && (
                     <span className="text-[10px] font-mono text-muted-foreground flex-shrink-0">
                       {d.badge}
                     </span>
                   )}
                 </div>
-                <div className="text-[11.5px] text-muted-foreground truncate">
+                <div className="text-[11.5px] text-muted-foreground break-words">
                   {d.detail}
                   {d.meta && <span className="text-muted-foreground"> · {d.meta}</span>}
                 </div>
               </div>
               <div className="flex-shrink-0 flex items-center gap-1">
-                <button
+                <Button variant="ghost"
                   onClick={() => navigate(`/painel/${d.reqId}`)}
-                  className="hidden sm:inline-flex items-center text-[11.5px] font-medium text-muted-foreground hover:text-foreground px-2 py-1.5 rounded-md hover:bg-muted transition-colors"
+                  className="hidden sm:inline-flex h-8 items-center text-[11.5px] font-medium text-muted-foreground hover:text-foreground px-2 py-1.5 rounded-md hover:bg-muted transition-colors"
                 >
                   Ver
-                </button>
-                <button
+                </Button>
+                <Button variant="ghost"
                   onClick={() => navigate(`/painel/${d.reqId}`)}
-                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-white bg-foreground hover:bg-foreground/90 px-3 py-1.5 rounded-md transition-colors"
+                  className="inline-flex h-8 items-center gap-1 text-[11.5px] font-semibold text-background bg-foreground hover:bg-foreground/90 px-3 py-1.5 rounded-md transition-colors"
                 >
                   {d.actionLabel}
                   <ArrowRight className="w-3 h-3" />
-                </button>
+                </Button>
               </div>
             </li>
           );

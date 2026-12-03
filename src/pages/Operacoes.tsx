@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+
 import { Requisicao } from "@/types";
+import { fetchRequisicoes } from "@/lib/requisicoesData";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { DecisionKPI } from "@/components/intelligence/DecisionKPI";
@@ -139,14 +140,14 @@ const KIND_CFG: Record<
   FeedEvent["kind"],
   { icon: any; color: string; bg: string; label: string; action?: string }
 > = {
-  delay: { icon: AlertTriangle, color: "text-red-600", bg: "bg-red-50", label: "Atraso", action: "Resolver" },
-  received: { icon: PackageCheck, color: "text-emerald-700", bg: "bg-emerald-50", label: "Recebido" },
-  approved: { icon: CheckCircle2, color: "text-emerald-700", bg: "bg-emerald-50", label: "Aprovado" },
-  purchased: { icon: Truck, color: "text-blue-600", bg: "bg-blue-50", label: "Comprado", action: "Acompanhar" },
+  delay: { icon: AlertTriangle, color: "text-destructive", bg: "bg-destructive/10", label: "Atraso", action: "Resolver" },
+  received: { icon: PackageCheck, color: "text-success", bg: "bg-success/10", label: "Recebido" },
+  approved: { icon: CheckCircle2, color: "text-success", bg: "bg-success/10", label: "Aprovado" },
+  purchased: { icon: Truck, color: "text-info", bg: "bg-info/10", label: "Comprado", action: "Acompanhar" },
   created: { icon: Sparkles, color: "text-muted-foreground", bg: "bg-muted", label: "Nova", action: "Aprovar" },
-  risk: { icon: Flame, color: "text-orange-600", bg: "bg-orange-50", label: "Risco" },
-  saving: { icon: DollarSign, color: "text-emerald-700", bg: "bg-emerald-50", label: "Economia" },
-  ai: { icon: Bot, color: "text-violet-700", bg: "bg-violet-50", label: "IA" },
+  risk: { icon: Flame, color: "text-warning", bg: "bg-warning/10", label: "Risco" },
+  saving: { icon: DollarSign, color: "text-success", bg: "bg-success/10", label: "Economia" },
+  ai: { icon: Bot, color: "text-primary", bg: "bg-primary/10", label: "IA" },
 };
 
 function timeAgo(d: Date) {
@@ -184,6 +185,7 @@ export default function Operacoes() {
   const navigate = useNavigate();
   const [reqs, setReqs] = useState<Requisicao[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [filter, setFilter] = useState<"todos" | FeedEvent["kind"]>("todos");
   const [lastUpdate, setLastUpdate] = useState<Date>(new Date());
 
@@ -193,16 +195,19 @@ export default function Operacoes() {
 
   useEffect(() => {
     let active = true;
+    if (!user) return;
     const load = async () => {
-      const { data } = await supabase
-        .from("requisicoes")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(500);
-      if (!active) return;
-      setReqs((data || []) as Requisicao[]);
-      setLastUpdate(new Date());
-      setLoading(false);
+      try {
+        const data = await fetchRequisicoes();
+        if (!active) return;
+        setReqs(data);
+        setLoadError(false);
+        setLastUpdate(new Date());
+      } catch {
+        if (active) setLoadError(true);
+      } finally {
+        if (active) setLoading(false);
+      }
     };
     load();
     const t = setInterval(load, 20000);
@@ -210,7 +215,7 @@ export default function Operacoes() {
       active = false;
       clearInterval(t);
     };
-  }, []);
+  }, [user]);
 
   const metrics = useMemo(() => {
     const now = new Date();
@@ -227,8 +232,7 @@ export default function Operacoes() {
       return acc;
     }, 0);
     const lead = reqs
-      .filter((r) => r.recebido_em)
-      .map((r) => daysBetween(new Date(r.recebido_em!), new Date(r.created_at)));
+      .flatMap((r) => r.recebido_em ? [daysBetween(new Date(r.recebido_em), new Date(r.created_at))] : []);
     const leadAvg = lead.length ? lead.reduce((a, b) => a + b, 0) / lead.length : 0;
 
     // Impacto financeiro estimado de atrasos (somar valor das atrasadas)
@@ -325,7 +329,8 @@ export default function Operacoes() {
   return (
     <div className="min-h-screen bg-[hsl(var(--surface-2))]">
 
-      <main className="page-shell py-8 sm:py-10">
+      <main className="page-shell py-6 sm:py-8">
+        {loadError && <div role="alert" className="mb-4 rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">Não foi possível atualizar os indicadores. {reqs.length > 0 ? "Exibindo a última leitura disponível." : "Aguardando uma leitura válida."}</div>}
         {/* Hero strip */}
         <header className="mb-8 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
@@ -336,7 +341,7 @@ export default function Operacoes() {
               </span>
               Live · Command Center
               <span className="text-primary/60 normal-case font-normal tracking-normal ml-1">
-                {loading ? "sincronizando dados" : `atualizado ${timeAgo(lastUpdate)}`}
+                {loading ? "sincronizando dados" : loadError ? "atualização indisponível" : `atualizado ${timeAgo(lastUpdate)}`}
               </span>
             </div>
             <h1 className="page-title">
@@ -366,7 +371,7 @@ export default function Operacoes() {
             severity="low"
             spark={metrics.sparkCriacao}
             hint="requisições ativas"
-            loading={loading}
+            loading={loading || (loadError && reqs.length === 0)}
           />
           <DecisionKPI
             label="Atrasadas"
@@ -375,7 +380,7 @@ export default function Operacoes() {
             severity={metrics.atrasadas > 5 ? "high" : metrics.atrasadas > 0 ? "medium" : "low"}
             impact={metrics.impactoAtrasos > 0 ? `Impacto ${fmtBRL(metrics.impactoAtrasos)}` : "sem impacto"}
             onClick={() => navigate("/painel")}
-            loading={loading}
+            loading={loading || (loadError && reqs.length === 0)}
           />
           <DecisionKPI
             label="Em risco"
@@ -383,7 +388,7 @@ export default function Operacoes() {
             icon={CalendarClock}
             severity={metrics.emRisco > 3 ? "medium" : "low"}
             impact={metrics.valorEmRisco > 0 ? `Valor ${fmtBRL(metrics.valorEmRisco)}` : "vencem em ≤ 2d"}
-            loading={loading}
+            loading={loading || (loadError && reqs.length === 0)}
           />
           <DecisionKPI
             label="Urgentes pendentes"
@@ -391,7 +396,7 @@ export default function Operacoes() {
             icon={Flame}
             severity={metrics.pendentesAlta > 0 ? "high" : "low"}
             impact={metrics.pendentesAlta > 0 ? "aguardando aprovação" : "tudo em dia"}
-            loading={loading}
+            loading={loading || (loadError && reqs.length === 0)}
           />
           <DecisionKPI
             label="Economia gerada"
@@ -399,23 +404,23 @@ export default function Operacoes() {
             icon={DollarSign}
             severity="low"
             hint="vs valor orçado"
-            loading={loading}
+            loading={loading || (loadError && reqs.length === 0)}
           />
         </section>
 
-        {/* Two column grid: main column (decisions + feed) + right rail (AI Pulse + critical + savings) */}
+        {/* Two column grid: main column (decisions + feed) + right rail (Insights operacionais + critical + savings) */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Main column */}
           <div className="lg:col-span-2 space-y-5">
             {/* Priority decisions */}
-            <PriorityDecisions reqs={reqs} limit={5} loading={loading} />
+            <PriorityDecisions reqs={reqs} limit={5} loading={loading || (loadError && reqs.length === 0)} />
 
             {/* Live feed - grouped temporally */}
             <div className="card-elevated-static overflow-hidden">
               <div className="flex items-center justify-between px-5 py-4 border-b border-border">
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-foreground flex items-center justify-center">
-                    <Zap className="w-3.5 h-3.5 text-white" />
+                    <Zap className="w-3.5 h-3.5 text-background" />
                   </div>
                   <div>
                     <div className="text-[13px] font-semibold text-foreground">Feed operacional</div>
@@ -426,18 +431,18 @@ export default function Operacoes() {
                 </div>
                 <div className="hidden sm:flex items-center gap-1 text-[11px]">
                   {(["todos", "delay", "purchased", "received", "saving", "approved"] as const).map((k) => (
-                    <button
+                    <Button variant="ghost"
                       key={k}
                       onClick={() => setFilter(k)}
                       className={cn(
-                        "px-2 py-1 rounded-md font-medium transition-colors",
+                        "h-7 px-2 py-1 rounded-md text-xs font-medium transition-colors",
                         filter === k
                           ? "bg-foreground text-background"
                           : "text-muted-foreground hover:text-foreground hover:bg-muted",
                       )}
                     >
                       {k === "todos" ? "Todos" : KIND_CFG[k].label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -471,9 +476,9 @@ export default function Operacoes() {
                             const Icon = cfg.icon;
                             const sevBar =
                               e.severity === "high"
-                                ? "bg-red-500"
+                                ? "bg-destructive"
                                 : e.severity === "medium"
-                                  ? "bg-amber-500"
+                                  ? "bg-warning"
                                   : "bg-transparent";
                             return (
                               <li
@@ -497,7 +502,7 @@ export default function Operacoes() {
                                 >
                                   <Icon className={cn("w-4 h-4", cfg.color)} />
                                   {e.severity === "high" && (
-                                    <span className="absolute inset-0 rounded-lg ring-2 ring-red-300/60 animate-pulse" />
+                                    <span className="absolute inset-0 rounded-lg ring-2 ring-destructive/60 animate-pulse" />
                                   )}
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -529,12 +534,12 @@ export default function Operacoes() {
                                   )}
                                 </div>
                                 {cfg.action && e.reqId ? (
-                                  <button
+                                  <Button variant="ghost"
                                     onClick={() => navigate(`/painel/${e.reqId}`)}
-                                    className="flex-shrink-0 self-center inline-flex items-center gap-1 text-[11px] font-semibold text-foreground hover:text-background bg-card hover:bg-foreground border border-border hover:border-foreground px-2 py-1 rounded-md transition-colors opacity-0 group-hover:opacity-100"
+                                    className="flex-shrink-0 self-center inline-flex items-center gap-1 text-[11px] font-semibold text-foreground hover:text-background bg-card hover:bg-foreground border border-border hover:border-foreground px-2 py-1 rounded-md transition-colors opacity-100"
                                   >
                                     {cfg.action}
-                                  </button>
+                                  </Button>
                                 ) : (
                                   <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground transition-colors mt-1" />
                                 )}
@@ -551,22 +556,22 @@ export default function Operacoes() {
 
           {/* Right rail */}
           <aside className="space-y-5">
-            {/* AI Pulse */}
+            {/* Insights operacionais */}
             <div className="card-elevated-static p-5 relative overflow-hidden">
-              <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-gradient-to-br from-violet-500/10 to-emerald-500/10 blur-2xl pointer-events-none" />
+              
               <div className="flex items-center gap-2.5 mb-4 relative">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500 to-emerald-500 flex items-center justify-center shadow-sm">
-                  <Bot className="w-4 h-4 text-white" />
+                <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shadow-sm">
+                  <Bot className="w-4 h-4 text-background" />
                 </div>
                 <div>
-                  <div className="text-[13px] font-semibold text-foreground">AI Pulse</div>
+                  <div className="text-[13px] font-semibold text-foreground">Insights operacionais</div>
                   <div className="text-[11px] text-muted-foreground">
-                    Análise contextual em tempo real
+                    Análise automática das requisições
                   </div>
                 </div>
               </div>
               <div className="space-y-2 relative">
-                {loading ? (
+                {loading || (loadError && reqs.length === 0) ? (
                   <AIInsightInline
                     text="Analisando os dados operacionais..."
                     variant="neutral"
@@ -584,8 +589,8 @@ export default function Operacoes() {
             {metrics.fornCriticos.length > 0 && (
               <div className="card-elevated-static p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-7 h-7 rounded-lg bg-orange-50 flex items-center justify-center">
-                    <Flame className="w-3.5 h-3.5 text-orange-600" />
+                  <div className="w-7 h-7 rounded-lg bg-warning/10 flex items-center justify-center">
+                    <Flame className="w-3.5 h-3.5 text-warning" />
                   </div>
                   <div className="text-[13px] font-semibold text-foreground">
                     Fornecedores críticos
@@ -598,13 +603,13 @@ export default function Operacoes() {
                       <li key={nome} className="space-y-1">
                         <div className="flex items-center justify-between text-[12.5px]">
                           <span className="text-foreground truncate pr-2 font-medium">{nome}</span>
-                          <span className="text-[11px] font-semibold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded tabular-nums">
+                          <span className="text-[11px] font-semibold text-warning bg-warning/10 px-1.5 py-0.5 rounded tabular-nums">
                             {v.late}/{v.total}
                           </span>
                         </div>
                         <div className="h-1 bg-muted rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-orange-500 rounded-full"
+                            className="h-full bg-warning rounded-full"
                             style={{ width: `${Math.min(100, ratio)}%` }}
                           />
                         </div>
@@ -619,12 +624,12 @@ export default function Operacoes() {
             {metrics.topSetor && metrics.totalGasto > 0 && (
               <div className="card-elevated-static p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <div className="w-7 h-7 rounded-lg bg-violet-50 flex items-center justify-center">
-                    <Users className="w-3.5 h-3.5 text-violet-700" />
+                  <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Users className="w-3.5 h-3.5 text-primary" />
                   </div>
                   <div className="text-[13px] font-semibold text-foreground">Concentração de gasto</div>
                 </div>
-                <div className="text-[24px] font-semibold tracking-tight text-foreground num-tabular">
+                <div className="text-[24px] font-semibold tracking-normal text-foreground num-tabular">
                   {((metrics.topSetor[1] / metrics.totalGasto) * 100).toFixed(0)}%
                 </div>
                 <div className="text-[12px] text-muted-foreground">
@@ -636,8 +641,8 @@ export default function Operacoes() {
             {/* Quick actions */}
             <div className="card-elevated-static p-5">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center">
-                  <Zap className="w-3.5 h-3.5 text-emerald-700" />
+                <div className="w-7 h-7 rounded-lg bg-success/10 flex items-center justify-center">
+                  <Zap className="w-3.5 h-3.5 text-success" />
                 </div>
                 <div className="text-[13px] font-semibold text-foreground">Ações rápidas</div>
               </div>
@@ -648,13 +653,13 @@ export default function Operacoes() {
                   { label: "Nova requisição", to: "/requisicao" },
                   { label: "Painel completo", to: "/painel" },
                 ].map((a) => (
-                  <button
+                  <Button variant="ghost"
                     key={a.label}
                     onClick={() => navigate(a.to)}
-                    className="text-left text-[12px] font-medium px-2.5 py-2 rounded-lg border border-border hover:border-border hover:bg-muted text-foreground transition-colors"
+                    className="h-auto min-h-10 justify-start whitespace-normal text-left text-[12px] font-medium px-2.5 py-2 rounded-lg border border-border hover:border-border hover:bg-muted text-foreground transition-colors"
                   >
                     {a.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -665,8 +670,8 @@ export default function Operacoes() {
         {metrics.leadAvg > 0 && (
           <section className="mt-5">
             <div className="card-elevated-static p-4 flex items-center gap-4">
-              <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center flex-shrink-0">
-                <Gauge className="w-4 h-4 text-blue-600" />
+              <div className="w-9 h-9 rounded-lg bg-info/10 flex items-center justify-center flex-shrink-0">
+                <Gauge className="w-4 h-4 text-info" />
               </div>
               <div className="flex-1">
                 <div className="text-[11px] text-muted-foreground">Lead time médio operacional</div>

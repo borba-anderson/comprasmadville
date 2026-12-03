@@ -7,6 +7,7 @@ import { DeliveryBadge } from './DeliveryBadge';
 import { SLAIndicator } from './SLAIndicator';
 import { QuickActionsMenu } from './QuickActionsMenu';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ViewMode } from './types';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -91,9 +92,9 @@ export function ExpandableRow({
         <tr
           className={cn(
             'border-b border-border/30 transition-all cursor-pointer group',
-            isSelected && 'bg-primary/8 ring-1 ring-primary/20',
+            isSelected && 'bg-primary/5 ring-1 ring-primary/20',
             !isSelected && 'hover:bg-muted/40',
-            isOverdue && 'bg-red-50/60 dark:bg-red-950/30 border-l-[3px] border-l-red-500',
+            isOverdue && 'bg-destructive/5 border-l-2 border-l-destructive',
             isCompact ? 'h-12' : 'h-20'
           )}
           onClick={onViewDetails}
@@ -115,8 +116,9 @@ export function ExpandableRow({
           {/* Expand Toggle + Overdue Icon */}
           <td className="w-10 px-2">
             <div className="flex items-center gap-1">
-              <button
-                className="p-1 rounded hover:bg-muted transition-colors"
+              <Button variant="ghost"
+                aria-label={isExpanded ? "Recolher detalhes" : "Expandir detalhes"}
+                className="h-7 w-7 p-0 rounded hover:bg-muted transition-colors"
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsExpanded(!isExpanded);
@@ -128,11 +130,11 @@ export function ExpandableRow({
                     isExpanded && 'rotate-180'
                   )} 
                 />
-              </button>
+              </Button>
               {isOverdue && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <AlertTriangle className="w-4 h-4 text-red-500 animate-pulse" />
+                    <AlertTriangle className="w-4 h-4 text-destructive animate-pulse" />
                   </TooltipTrigger>
                   <TooltipContent>
                     <p>Entrega atrasada!</p>
@@ -151,7 +153,7 @@ export function ExpandableRow({
               )} title={requisicao.item_nome}>
                 {requisicao.item_nome}
               </p>
-              <div className="flex items-center gap-1.5 mt-1">
+              <div className="flex flex-wrap items-center gap-1.5 mt-1">
                 <p className={cn('text-muted-foreground font-mono truncate', isCompact ? 'text-xs' : 'text-xs')}>
                   {requisicao.protocolo}
                 </p>
@@ -224,7 +226,7 @@ export function ExpandableRow({
 
           {/* Valor */}
           <td className={cn('px-3 text-right', isCompact ? 'py-2' : 'py-3')}>
-            <span className={cn('font-semibold tabular-nums', isCompact ? 'text-sm' : 'text-[15px]')}>{formatCurrency(requisicao.valor)}</span>
+            <span className={cn('font-semibold tabular-nums whitespace-nowrap', isCompact ? 'text-sm' : 'text-[15px]')}>{formatCurrency(requisicao.valor)}</span>
           </td>
 
           {/* Data */}
@@ -298,17 +300,17 @@ export function ExpandableRow({
                     <div className="bg-background rounded-lg p-3 border space-y-2">
                       {/* Anexo */}
                       {requisicao.arquivo_url ? (
-                        <button
+                        <Button variant="ghost"
                           className="flex items-center gap-2 text-sm text-primary hover:underline"
                           onClick={(e) => {
                             e.stopPropagation();
-                            window.open(requisicao.arquivo_url!, '_blank');
+                            if (requisicao.arquivo_url) window.open(requisicao.arquivo_url, '_blank');
                           }}
                         >
                           <Paperclip className="w-3.5 h-3.5" />
                           {requisicao.arquivo_nome || 'Ver anexo'}
                           <Download className="w-3 h-3" />
-                        </button>
+                        </Button>
                       ) : (
                         <p className="text-xs text-muted-foreground">Sem anexos</p>
                       )}

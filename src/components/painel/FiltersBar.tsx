@@ -220,13 +220,13 @@ export function FiltersBar({
   }));
 
   const quickViewButtons = [
-    { id: 'minhasPendencias', icon: ClipboardList, color: 'text-amber-600' },
-    { id: 'aguardandoFornecedor', icon: Truck, color: 'text-blue-600' },
-    { id: 'finalizados', icon: CheckCircle2, color: 'text-emerald-600' },
+    { id: 'minhasPendencias', icon: ClipboardList, color: 'text-warning' },
+    { id: 'aguardandoFornecedor', icon: Truck, color: 'text-info' },
+    { id: 'finalizados', icon: CheckCircle2, color: 'text-success' },
   ];
 
   return (
-    <div className="sticky top-0 z-20 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 border-b">
+    <div className="relative z-20 bg-card border-b">
       <div className="p-3 space-y-3">
         {/* Quick View Buttons - for all users */}
         <div className="flex flex-wrap items-center gap-2 pb-2 border-b">
@@ -263,6 +263,7 @@ export function FiltersBar({
           <div className="flex-1 min-w-[200px] relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
+              aria-label="Buscar requisições"
               placeholder="Buscar item, solicitante ou protocolo..."
               value={filters.search}
               onChange={(e) => onFilterChange('search', e.target.value)}
@@ -301,7 +302,7 @@ export function FiltersBar({
             onChange={(value) => onFilterChange('prioridade', value)}
             renderOption={(option) => (
               <span className="flex items-center gap-2 text-sm">
-                <span>{option.icon}</span>
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
                 {option.label}
               </span>
             )}
@@ -384,6 +385,7 @@ export function FiltersBar({
               variant={viewMode === 'compact' ? 'secondary' : 'ghost'}
               size="icon"
               className="h-8 w-8 rounded-r-none"
+              aria-label="Visualização compacta" title="Visualização compacta"
               onClick={() => onViewModeChange('compact')}
             >
               <LayoutList className="w-4 h-4" />
@@ -392,6 +394,7 @@ export function FiltersBar({
               variant={viewMode === 'detailed' ? 'secondary' : 'ghost'}
               size="icon"
               className="h-8 w-8 rounded-l-none"
+              aria-label="Visualização detalhada" title="Visualização detalhada"
               onClick={() => onViewModeChange('detailed')}
             >
               <LayoutGrid className="w-4 h-4" />
@@ -408,6 +411,8 @@ export function FiltersBar({
             variant="outline"
             size="icon"
             className="h-8 w-8"
+            aria-label="Atualizar requisições" title="Atualizar requisições"
+            disabled={isRefreshing}
             onClick={onRefresh}
           >
             <RefreshCw className={cn('w-4 h-4', isRefreshing && 'animate-spin')} />
@@ -455,7 +460,7 @@ export function FiltersBar({
             </div>
 
             {/* Date Range - Requisição */}
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <Calendar className="w-4 h-4 text-muted-foreground" />
               <span className="text-xs text-muted-foreground">Requisição:</span>
               <Input
@@ -474,7 +479,7 @@ export function FiltersBar({
             </div>
 
             {/* Date Range - Previsão de Entrega */}
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <Truck className="w-4 h-4 text-muted-foreground" />
               <span className="text-xs text-muted-foreground">Entrega:</span>
               <Input
@@ -504,19 +509,19 @@ export function FiltersBar({
                 <SelectItem value="all">Todas Previsões</SelectItem>
                 <SelectItem value="ontime">
                   <span className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span className="w-2 h-2 rounded-full bg-success" />
                     No prazo
                   </span>
                 </SelectItem>
                 <SelectItem value="today">
                   <span className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-amber-500" />
+                    <span className="w-2 h-2 rounded-full bg-warning" />
                     Vence hoje
                   </span>
                 </SelectItem>
                 <SelectItem value="overdue">
                   <span className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-red-500" />
+                    <span className="w-2 h-2 rounded-full bg-destructive" />
                     Atrasado
                   </span>
                 </SelectItem>

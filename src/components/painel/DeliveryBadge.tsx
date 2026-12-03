@@ -60,9 +60,9 @@ export function DeliveryBadge({ previsao, className }: DeliveryBadgeProps) {
           <span
             className={cn(
               'inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-full cursor-default transition-colors',
-              status === 'overdue' && 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-400',
-              status === 'today' && 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-400',
-              status === 'ontime' && 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400',
+              status === 'overdue' && 'bg-destructive/10 text-destructive',
+              status === 'today' && 'bg-warning/10 text-warning',
+              status === 'ontime' && 'bg-success/10 text-success',
               className
             )}
           >
