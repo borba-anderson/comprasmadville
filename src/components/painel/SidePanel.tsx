@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { Link } from 'react-router-dom';
+import { RequestActivity } from './RequestActivity';
 import { X, FileText, CheckCircle, XCircle, Package, ShoppingCart, Truck, DollarSign, Paperclip, Download, Mail, Upload, Loader2, MessageCircle, Trash2, StickyNote, Ban, Wallet, RefreshCw } from 'lucide-react';
 import {
   Sheet,
@@ -73,6 +75,8 @@ export function SidePanel({
   const [isCanceling, setIsCanceling] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const { toast } = useToast();
+  const currentId = useRef(requisicao?.id);
+  currentId.current = requisicao?.id;
 
   // Sync localRequisicao with prop when prop changes (new requisicao selected)
   useEffect(() => {
@@ -89,7 +93,7 @@ export function SidePanel({
       .eq('id', localRequisicao.id)
       .single();
     
-    if (!error && data) {
+    if (!error && data && data.id === currentId.current) {
       setLocalRequisicao(data as Requisicao);
     }
   };
@@ -118,7 +122,7 @@ export function SidePanel({
       setObservacaoComprador(localRequisicao.observacao_comprador || '');
       setCentroCustoInput(localRequisicao.centro_custo || '');
     }
-  }, [isOpen, localRequisicao]);
+  }, [isOpen, localRequisicao?.id]);
 
   const formatCurrency = (value: number | null | undefined) => {
     if (value == null) return '-';
@@ -717,8 +721,8 @@ Qualquer dúvida, estamos à disposição!`;
   if (!localRequisicao) return null;
 
   return (
-    <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent className="w-full sm:max-w-lg p-0 flex flex-col overflow-hidden">
+    <Sheet modal={false} open={isOpen} onOpenChange={open => { if (!open && !isAnyLoading) onClose(); }}>
+      <SheetContent aria-describedby={undefined} overlayClassName="hidden" className="!top-[var(--app-header-height,3.5rem)] !bottom-0 !h-[calc(100dvh-var(--app-header-height,3.5rem))] z-40 w-full sm:max-w-lg p-0 flex flex-col overflow-hidden" onInteractOutside={event => event.preventDefault()} onEscapeKeyDown={event => { if (isAnyLoading) event.preventDefault(); }}>
         {/* Loading Overlay with smooth transition */}
         {isAnyLoading && (
           <div className="absolute inset-0 bg-background/80 backdrop-blur-sm z-10 flex items-center justify-center animate-fade-in">
@@ -745,7 +749,7 @@ Qualquer dúvida, estamos à disposição!`;
           </div>
         </SheetHeader>
 
-        <ScrollArea className="flex-1">
+        <ScrollArea className="flex-1 min-h-0">
           <div className="p-6 space-y-6">
             {/* Timeline - disable revert for read-only */}
             <RequisicaoTimeline 
@@ -1196,8 +1200,10 @@ Qualquer dúvida, estamos à disposição!`;
               </div>
             )}
 
+            <RequestActivity key={localRequisicao.id} requestId={localRequisicao.id} />
+
             {/* Rejeição - only for staff */}
-            {!readOnly && localRequisicao.status === 'pendente' && (
+            {!readOnly && ['pendente', 'em_analise'].includes(localRequisicao.status) && (
               <div className="space-y-2 pt-4 border-t">
                 <Label className="text-sm font-medium">Motivo da Rejeição (se aplicável)</Label>
                 <Textarea
@@ -1211,9 +1217,10 @@ Qualquer dúvida, estamos à disposição!`;
           </div>
         </ScrollArea>
 
+        <div className="border-t border-border px-4 py-2"><Button variant="outline" size="sm" asChild className="w-full"><Link to={`/painel/${localRequisicao.id}`}>Abrir página completa</Link></Button></div>
         {/* Actions Footer - only for staff */}
         {!readOnly && (
-          <div className="p-4 border-t bg-muted/30 space-y-3">
+          <div className="p-4 border-t bg-muted/30 space-y-3 shrink-0 max-h-[32dvh] overflow-y-auto">
             {/* Alterar status manualmente (avançar ou retornar) */}
             <div className="space-y-1.5">
               <Label className="text-xs text-muted-foreground">Alterar status manualmente</Label>

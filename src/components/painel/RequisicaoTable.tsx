@@ -13,6 +13,7 @@ import { ViewMode } from './types';
 import { SortConfig, SortField } from './hooks/useSorting';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { RequestColumnId, REQUEST_COLUMNS } from './hooks/useTableColumns';
 import { cn } from '@/lib/utils';
 
 interface RequisicaoTableProps {
@@ -38,6 +39,9 @@ interface RequisicaoTableProps {
   readOnly?: boolean;
   // Callback to refresh data
   onUpdate?: () => void;
+  visibleColumns?: RequestColumnId[];
+  columnWidth?: (id: RequestColumnId) => number;
+  onResizeColumn?: (id: RequestColumnId, width: number) => void;
 }
 
 interface SortableHeaderProps {
@@ -95,6 +99,9 @@ export function RequisicaoTable({
   someSelected = false,
   readOnly = false,
   onUpdate,
+  visibleColumns = REQUEST_COLUMNS.map(c => c.id),
+  columnWidth = (id) => REQUEST_COLUMNS.find(c => c.id === id)?.width ?? 100,
+  onResizeColumn,
 }: RequisicaoTableProps) {
   const hasMultiSelect = isItemSelected && onToggleItem && onToggleAll;
   if (isLoading) {
@@ -115,105 +122,38 @@ export function RequisicaoTable({
     );
   }
 
+  const columns = REQUEST_COLUMNS.filter(c => visibleColumns.includes(c.id));
+  const tableWidth = columns.reduce((sum,c) => sum + columnWidth(c.id), 40 + (hasMultiSelect ? 40 : 0));
   const isCompact = viewMode === 'compact';
 
   return (
     <div className="overflow-x-auto rounded-lg border border-border/60">
-      <Table className="table-fixed min-w-[1460px]">
-        <TableHeader>
-          <TableRow className={cn(
-            'bg-muted/50 hover:bg-muted/50 border-b border-border/80',
-            isCompact ? 'text-xs' : 'text-sm'
-          )}>
-            {/* Select All Checkbox */}
-            {hasMultiSelect && (
-              <TableHead className="w-10 px-2">
-                <Checkbox
-                  checked={allSelected}
-                  ref={(el) => {
-                    if (el) {
-                      (el as HTMLButtonElement).dataset.state = someSelected ? 'indeterminate' : allSelected ? 'checked' : 'unchecked';
-                    }
-                  }}
-                  onCheckedChange={onToggleAll}
-                  aria-label="Selecionar todos"
-                  className="translate-y-[2px]"
-                />
-              </TableHead>
-            )}
-            <TableHead className="w-10 px-2" />
-            <SortableHeader 
-              field="item_nome" 
-              label="Item" 
-              sortConfig={sortConfig} 
-              onSort={onSort}
-              className="w-[220px] !justify-start"
-            />
-            <SortableHeader 
-              field="solicitante_nome" 
-              label="Solicitante" 
-              sortConfig={sortConfig} 
-              onSort={onSort}
-              className="w-[150px] !justify-start"
-            />
-            <SortableHeader 
-              field="quantidade" 
-              label="Qtd" 
-              sortConfig={sortConfig} 
-              onSort={onSort}
-              className="text-center w-20"
-            />
-            <SortableHeader 
-              field="prioridade" 
-              label="Prioridade" 
-              sortConfig={sortConfig} 
-              onSort={onSort}
-              className="text-center w-24"
-            />
-            <SortableHeader 
-              field="status" 
-              label="Status" 
-              sortConfig={sortConfig} 
-              onSort={onSort}
-              className="text-center w-32"
-            />
-            <SortableHeader 
-              field="comprador_nome" 
-              label="Comprador" 
-              sortConfig={sortConfig} 
-              onSort={onSort}
-              className="text-center w-24"
-            />
-            <SortableHeader 
-              field="fornecedor_nome" 
-              label="Fornecedor" 
-              sortConfig={sortConfig} 
-              onSort={onSort}
-              className="text-center w-32"
-            />
-            <SortableHeader 
-              field="previsao_entrega" 
-              label="Previsão" 
-              sortConfig={sortConfig} 
-              onSort={onSort}
-              className="text-center w-24"
-            />
-            <TableHead className="text-center w-20 font-semibold text-foreground/80">SLA</TableHead>
-            <SortableHeader 
-              field="valor" 
-              label="Valor" 
-              sortConfig={sortConfig} 
-              onSort={onSort}
-              className="text-right w-28"
-            />
-            <SortableHeader 
-              field="created_at" 
-              label="Data" 
-              sortConfig={sortConfig} 
-              onSort={onSort}
-              className="text-center w-24"
-            />
-            <TableHead className="text-right w-14 font-semibold text-foreground/80">Ações</TableHead>
+      <Table className="table-fixed" style={{ width: tableWidth, minWidth: '100%' }} wrapperClassName="max-h-[calc(100dvh-340px)] min-h-40 custom-scrollbar">
+        <colgroup>
+          {hasMultiSelect && <col style={{ width: 40 }} />}
+          <col style={{ width: 40 }} />
+          {columns.map(c => <col key={c.id} style={{ width: columnWidth(c.id) }} />)}
+        </colgroup>
+        <TableHeader className="sticky top-0 z-10 bg-card shadow-elegant-sm">
+          <TableRow className="bg-muted/50 hover:bg-muted/50">
+            {hasMultiSelect && <TableHead className="px-2"><Checkbox checked={someSelected ? 'indeterminate' : allSelected} onCheckedChange={onToggleAll} aria-label="Selecionar todos os resultados" /></TableHead>}
+            <TableHead className="px-2" />
+            {columns.map(c => <TableHead key={c.id} className="relative px-3" aria-sort={'field' in c && sortConfig.field === c.field ? (sortConfig.direction === 'asc' ? 'ascending' : 'descending') : undefined}>
+              {'field' in c ? <Button variant="ghost" className={cn("h-8 w-full px-0 text-xs justify-start", 'align' in c && c.align === 'right' && 'justify-end', 'align' in c && c.align === 'center' && 'justify-center')} onClick={() => onSort(c.field as SortField)}>
+                {c.label}{sortConfig.field === c.field ? sortConfig.direction === 'asc' ? <ArrowUp className="h-3 w-3 text-primary" /> : <ArrowDown className="h-3 w-3 text-primary" /> : <ArrowUpDown className="h-3 w-3 text-muted-foreground/50" />}
+              </Button> : <span className="text-xs">{c.label}</span>}
+              {onResizeColumn && <span role="separator" aria-label={`Redimensionar ${c.label}`} aria-orientation="vertical" aria-valuenow={Math.round(columnWidth(c.id))} aria-valuemin={52} aria-valuemax={600} tabIndex={0}
+                className="absolute inset-y-0 right-0 w-2 cursor-col-resize border-r border-border hover:bg-primary/15 focus-visible:bg-primary/15 focus-visible:outline-none touch-none"
+                onClick={e => e.stopPropagation()}
+                onKeyDown={e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); onResizeColumn(c.id, columnWidth(c.id) + (e.key === 'ArrowRight' ? 16 : -16)); } }}
+                onPointerDown={e => {
+                  e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId);
+                  e.currentTarget.dataset.startX = String(e.clientX); e.currentTarget.dataset.startWidth = String(columnWidth(c.id));
+                }}
+                onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) onResizeColumn(c.id, Number(e.currentTarget.dataset.startWidth) + e.clientX - Number(e.currentTarget.dataset.startX)); }}
+                onPointerUp={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId); }}
+              />}
+            </TableHead>)}
           </TableRow>
         </TableHeader>
         <TableBody className="text-sm">
@@ -221,6 +161,7 @@ export function RequisicaoTable({
             <ExpandableRow
               key={req.id}
               requisicao={req}
+              visibleColumns={visibleColumns}
               viewMode={viewMode}
               isSelected={selectedId === req.id}
               valorHistory={valorHistoryMap[req.id]}

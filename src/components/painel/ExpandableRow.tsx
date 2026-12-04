@@ -10,6 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { ViewMode } from './types';
+import type { RequestColumnId } from './hooks/useTableColumns';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface ExpandableRowProps {
@@ -29,6 +30,7 @@ interface ExpandableRowProps {
   readOnly?: boolean;
   // Callback to refresh data
   onUpdate?: () => void;
+  visibleColumns?: RequestColumnId[];
 }
 
 export function ExpandableRow({
@@ -45,8 +47,10 @@ export function ExpandableRow({
   onToggleCheck,
   readOnly = false,
   onUpdate,
+  visibleColumns,
 }: ExpandableRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const visible = (id: RequestColumnId) => !visibleColumns || visibleColumns.includes(id);
   const hasMultiSelect = onToggleCheck !== undefined;
 
   // Parse date string correctly to avoid timezone issues
@@ -92,12 +96,14 @@ export function ExpandableRow({
         <tr
           className={cn(
             'border-b border-border/30 transition-all cursor-pointer group',
-            isSelected && 'bg-primary/5 ring-1 ring-primary/20',
+            isSelected && 'bg-primary/5',
             !isSelected && 'hover:bg-muted/40',
             isOverdue && 'bg-destructive/5 border-l-2 border-l-destructive',
             isCompact ? 'h-12' : 'h-20'
           )}
           onClick={onViewDetails}
+          tabIndex={0}
+          onKeyDown={e => { if (e.target === e.currentTarget && e.key === "Enter") onViewDetails(); }}
         >
           {/* Multi-select Checkbox */}
           {hasMultiSelect && (
@@ -145,7 +151,7 @@ export function ExpandableRow({
           </td>
 
           {/* Item */}
-          <td className={cn('px-3', isCompact ? 'py-2' : 'py-3')}>
+          {visible('item') && (<td className={cn('px-3', isCompact ? 'py-2' : 'py-3')}>
             <div className="min-w-0">
               <p className={cn(
                 'font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2 leading-snug',
@@ -164,78 +170,78 @@ export function ExpandableRow({
                 )}
               </div>
             </div>
-          </td>
+          </td>)}
 
           {/* Solicitante */}
-          <td className={cn('px-3', isCompact ? 'py-2' : 'py-3')}>
+          {visible('solicitante') && (<td className={cn('px-3', isCompact ? 'py-2' : 'py-3')}>
             <div className="min-w-0">
               <p className={cn('font-medium line-clamp-2 leading-snug', isCompact ? 'text-sm' : 'text-[15px]')} title={requisicao.solicitante_nome}>
                 {requisicao.solicitante_nome}
               </p>
               <p className={cn('text-muted-foreground truncate', isCompact ? 'text-xs' : 'text-xs')}>{requisicao.solicitante_setor}</p>
             </div>
-          </td>
+          </td>)}
 
           {/* Quantidade */}
-          <td className={cn('px-3 text-center', isCompact ? 'py-2' : 'py-3')}>
+          {visible('quantidade') && (<td className={cn('px-3 text-center', isCompact ? 'py-2' : 'py-3')}>
             <span className={cn('font-semibold', isCompact ? 'text-sm' : 'text-[15px]')}>
               {requisicao.quantidade}
             </span>
             <span className={cn('text-muted-foreground ml-1', isCompact ? 'text-xs' : 'text-xs')} title={requisicao.unidade}>
               {getUnidadeSigla(requisicao.unidade)}
             </span>
-          </td>
+          </td>)}
 
           {/* Prioridade */}
-          <td className={cn('px-2 text-center', isCompact ? 'py-2' : 'py-3')}>
+          {visible('prioridade') && (<td className={cn('px-2 text-center', isCompact ? 'py-2' : 'py-3')}>
             <PriorityBadge priority={requisicao.prioridade} />
-          </td>
+          </td>)}
 
           {/* Status */}
-          <td className={cn('px-2 text-center', isCompact ? 'py-2' : 'py-3')}>
+          {visible('status') && (<td className={cn('px-2 text-center', isCompact ? 'py-2' : 'py-3')}>
             <StatusBadge status={requisicao.status} showIcon={false} />
-          </td>
+          </td>)}
 
           {/* Comprador */}
-          <td className={cn('px-3 text-center', isCompact ? 'py-2' : 'py-3')}>
+          {visible('comprador') && (<td className={cn('px-3 text-center', isCompact ? 'py-2' : 'py-3')}>
             {requisicao.comprador_nome ? (
               <span className={cn('font-medium line-clamp-2 leading-snug', isCompact ? 'text-sm' : 'text-[15px]')} title={requisicao.comprador_nome}>{requisicao.comprador_nome}</span>
             ) : (
               <span className={cn('text-muted-foreground', isCompact ? 'text-xs' : 'text-sm')}>—</span>
             )}
-          </td>
+          </td>)}
 
           {/* Fornecedor */}
-          <td className={cn('px-3 text-center', isCompact ? 'py-2' : 'py-3')}>
+          {visible('fornecedor') && (<td className={cn('px-3 text-center', isCompact ? 'py-2' : 'py-3')}>
             {requisicao.fornecedor_nome ? (
               <span className={cn('font-medium line-clamp-2 leading-snug', isCompact ? 'text-sm' : 'text-[15px]')} title={requisicao.fornecedor_nome}>{requisicao.fornecedor_nome}</span>
             ) : (
               <span className={cn('text-muted-foreground', isCompact ? 'text-xs' : 'text-sm')}>—</span>
             )}
-          </td>
+          </td>)}
 
           {/* Previsão */}
-          <td className={cn('px-2 text-center', isCompact ? 'py-2' : 'py-3')}>
+          {visible('previsao') && (<td className={cn('px-2 text-center', isCompact ? 'py-2' : 'py-3')}>
             <DeliveryBadge previsao={requisicao.previsao_entrega} />
-          </td>
+          </td>)}
 
           {/* SLA */}
-          <td className={cn('px-2 text-center', isCompact ? 'py-2' : 'py-3')}>
+          {visible('sla') && (<td className={cn('px-2 text-center', isCompact ? 'py-2' : 'py-3')}>
             <SLAIndicator requisicao={requisicao} compact={false} />
-          </td>
+          </td>)}
 
           {/* Valor */}
-          <td className={cn('px-3 text-right', isCompact ? 'py-2' : 'py-3')}>
+          {visible('valor') && (<td className={cn('px-3 text-right', isCompact ? 'py-2' : 'py-3')}>
             <span className={cn('font-semibold tabular-nums whitespace-nowrap', isCompact ? 'text-sm' : 'text-[15px]')}>{formatCurrency(requisicao.valor)}</span>
-          </td>
+          </td>)}
 
           {/* Data */}
-          <td className={cn('px-3 text-center text-muted-foreground tabular-nums', isCompact ? 'py-2 text-xs' : 'py-3 text-sm')}>
+          {visible('data') && (<td className={cn('px-3 text-center text-muted-foreground tabular-nums', isCompact ? 'py-2 text-xs' : 'py-3 text-sm')}>
             {formatDate(requisicao.created_at)}
-          </td>
+          </td>)}
 
           {/* Ações */}
-          <td className={cn('px-2 text-right', isCompact ? 'py-2' : 'py-3')}>
+          {visible('acoes') && (<td className={cn('px-2 text-right', isCompact ? 'py-2' : 'py-3')}>
             <QuickActionsMenu
               requisicao={requisicao}
               onView={onViewDetails}
@@ -244,12 +250,12 @@ export function ExpandableRow({
               onUpdate={onUpdate}
               readOnly={readOnly}
             />
-          </td>
+          </td>)}
         </tr>
 
         {isExpanded && (
           <tr className="bg-muted/30">
-            <td colSpan={hasMultiSelect ? 15 : 14} className="p-0">
+            <td colSpan={(visibleColumns?.length ?? 12) + 1 + (hasMultiSelect ? 1 : 0)} className="p-0">
               <div className="p-4 space-y-4 animate-fade-in border-b border-border/50">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   {/* Descrição / Justificativa */}

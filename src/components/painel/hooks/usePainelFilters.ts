@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Requisicao, SETORES, QUICK_VIEWS } from '@/types';
+import { OPERATIONAL_VIEWS, matchesOperationalView } from '../operationalMetrics';
 import { 
   PainelFilters, 
   SavedFilter, 
@@ -13,7 +14,7 @@ const STORAGE_KEYS = {
   viewMode: 'madville_view_mode',
 };
 
-export function usePainelFilters(requisicoes: Requisicao[]) {
+export function usePainelFilters(requisicoes: Requisicao[], userEmail?: string) {
   // Initialize with "Minhas Pendências" filter as default
   const initialFilters: PainelFilters = {
     ...DEFAULT_FILTERS,
@@ -23,7 +24,7 @@ export function usePainelFilters(requisicoes: Requisicao[]) {
   
   const [filters, setFilters] = useState<PainelFilters>(initialFilters);
   const [savedFilters, setSavedFilters] = useState<SavedFilter[]>([]);
-  const [viewMode, setViewMode] = useState<ViewMode>('detailed');
+  const [viewMode, setViewMode] = useState<ViewMode>('compact');
 
   // Load saved preferences from localStorage
   useEffect(() => {
@@ -76,7 +77,9 @@ export function usePainelFilters(requisicoes: Requisicao[]) {
   // Apply quick view preset
   const applyQuickView = (viewId: string) => {
     const view = QUICK_VIEWS[viewId as keyof typeof QUICK_VIEWS];
-    if (view) {
+    if (OPERATIONAL_VIEWS.some(v => v.id === viewId)) {
+      setFilters({ ...DEFAULT_FILTERS, quickView: viewId });
+    } else if (view) {
       setFilters({
         ...DEFAULT_FILTERS,
         status: view.statuses as unknown as string[],
@@ -92,7 +95,7 @@ export function usePainelFilters(requisicoes: Requisicao[]) {
 
   // Apply all filters
   const filteredRequisicoes = useMemo(() => {
-    let result = [...requisicoes];
+    let result = requisicoes.filter(r => matchesOperationalView(r, filters.quickView, userEmail));
 
     // Search filter
     if (filters.search) {
@@ -182,7 +185,7 @@ export function usePainelFilters(requisicoes: Requisicao[]) {
     }
 
     return result;
-  }, [requisicoes, filters]);
+  }, [requisicoes, filters, userEmail]);
 
   // Save current filter as favorite
   const saveFilter = (name: string) => {

@@ -122,14 +122,23 @@ export default {
   			},
   			status: {
   				pendente: 'hsl(var(--status-pendente))',
+                  'pendente-bg': 'hsl(var(--status-pendente-bg))',
   				'em-analise': 'hsl(var(--status-em-analise))',
+                  'em-analise-bg': 'hsl(var(--status-em-analise-bg))',
   				aprovado: 'hsl(var(--status-aprovado))',
+                  'aprovado-bg': 'hsl(var(--status-aprovado-bg))',
   				cotando: 'hsl(var(--status-cotando))',
+                  'cotando-bg': 'hsl(var(--status-cotando-bg))',
   				comprado: 'hsl(var(--status-comprado))',
-  				rejeitado: 'hsl(var(--status-rejeitado))'
+                  'comprado-bg': 'hsl(var(--status-comprado-bg))',
+  				rejeitado: 'hsl(var(--status-rejeitado))',
+                  'rejeitado-bg': 'hsl(var(--status-rejeitado-bg))'
   			},
   			priority: {
   				alta: 'hsl(var(--priority-alta))',
+                  'alta-bg': 'hsl(var(--priority-alta-bg))',
+                  'media-bg': 'hsl(var(--priority-media-bg))',
+                  'baixa-bg': 'hsl(var(--priority-baixa-bg))',
   				media: 'hsl(var(--priority-media))',
   				baixa: 'hsl(var(--priority-baixa))'
   			}

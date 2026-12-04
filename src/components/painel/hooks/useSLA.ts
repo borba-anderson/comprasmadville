@@ -2,9 +2,7 @@ import { useMemo } from 'react';
 import { Requisicao } from '@/types';
 import { SLAInfo, SLA_LIMITS } from '../types';
 
-export function useSLA(requisicao: Requisicao): SLAInfo {
-  return useMemo(() => {
-    const now = new Date();
+export function calculateSLA(requisicao: Requisicao, now = new Date()): SLAInfo {
     
     // If already received, no need to track SLA
     const isFinalStatus = ['recebido', 'rejeitado', 'cancelado'].includes(requisicao.status);
@@ -51,7 +49,10 @@ export function useSLA(requisicao: Requisicao): SLAInfo {
       isOverdue,
       overdueBy,
     };
-  }, [requisicao]);
+}
+
+export function useSLA(requisicao: Requisicao): SLAInfo {
+  return useMemo(() => calculateSLA(requisicao), [requisicao]);
 }
 
 export function getSLAStatus(sla: SLAInfo): 'ok' | 'warning' | 'critical' {

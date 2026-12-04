@@ -53,6 +53,7 @@ import {
 } from '@/types';
 import { PainelFilters, SavedFilter, ViewMode, DEFAULT_FILTERS } from './types';
 import { ExportButton } from './ExportButton';
+import { OPERATIONAL_VIEWS } from './operationalMetrics';
 import { cn } from '@/lib/utils';
 
 interface FiltersBarProps {
@@ -72,6 +73,7 @@ interface FiltersBarProps {
   onQuickView: (viewId: string) => void;
   exportRequisicoes?: Requisicao[];
   readOnly?: boolean;
+  columnControl?: React.ReactNode;
 }
 
 // Multi-select dropdown component
@@ -174,6 +176,7 @@ export function FiltersBar({
   onQuickView,
   exportRequisicoes,
   readOnly = false,
+  columnControl,
 }: FiltersBarProps) {
   const [saveDialogOpen, setSaveDialogOpen] = useState(false);
   const [filterName, setFilterName] = useState('');
@@ -248,8 +251,8 @@ export function FiltersBar({
             );
           })}
           
+          {OPERATIONAL_VIEWS.map(v => <Button key={v.id} variant={filters.quickView === v.id ? 'secondary' : 'ghost'} size="sm" className="h-8 text-xs" onClick={() => onQuickView(filters.quickView === v.id ? '' : v.id)}>{v.label}</Button>)}
           <div className="flex-1" />
-          
           {/* Result count */}
           <span className="text-sm font-medium">
             <span className="text-primary">{resultCount}</span>
@@ -379,6 +382,7 @@ export function FiltersBar({
 
           <div className="flex-1" />
 
+          {columnControl}
           {/* View Mode Toggle */}
           <div className="flex items-center border rounded-md">
             <Button

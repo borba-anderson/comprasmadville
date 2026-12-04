@@ -1,8 +1,12 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { FileText, DollarSign } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fetchRequisicoes as fetchAllRequisicoes } from "@/lib/requisicoesData";
+import { OperationalIndicators } from '@/components/painel/OperationalIndicators';
+import { ColumnSelector } from '@/components/painel/ColumnSelector';
+import { useTableColumns } from '@/components/painel/hooks/useTableColumns';
+import { SidePanel, BatchActionsBar, useMultiSelect } from '@/components/painel';
 import { StatsCard } from "@/components/StatsCard";
 import { GastosDashboard } from "@/components/dashboard";
 import {
@@ -33,6 +37,7 @@ export default function Painel() {
     comprado: 0,
     rejeitado: 0,
   });
+  const [loadError, setLoadError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedRequisicao, setSelectedRequisicao] = useState<Requisicao | null>(null);
@@ -55,10 +60,14 @@ export default function Painel() {
     viewMode,
     setViewMode,
     applyQuickView,
-  } = usePainelFilters(requisicoes);
+  } = usePainelFilters(requisicoes, user?.email);
 
   const { sortConfig, handleSort, sortedRequisicoes } = useSorting(filteredRequisicoes);
   const { paginatedItems, pagination, goToPage, changePageSize } = usePagination(sortedRequisicoes, 25);
+
+  const selection = useMultiSelect(sortedRequisicoes);
+  const columns = useTableColumns();
+  const selectedCurrent = useMemo(() => selectedRequisicao ? requisicoes.find(r => r.id === selectedRequisicao.id) ?? selectedRequisicao : null, [selectedRequisicao, requisicoes]);
 
   useEffect(() => {
     if (!authLoading && rolesLoaded) {
@@ -74,6 +83,7 @@ export default function Painel() {
 
         const requisicaoData = await fetchAllRequisicoes();
         setRequisicoes(requisicaoData);
+        setLoadError(false);
 
         const newStats: RequisicaoStats = {
           total: requisicaoData.length,
@@ -89,6 +99,7 @@ export default function Painel() {
         });
         setStats(newStats);
       } catch (error) {
+        setLoadError(true);
         console.error("Error fetching requisitions:", error);
         if (!silent) toast({ title: "Erro", description: "Falha ao carregar requisições.", variant: "destructive" });
       } finally {
@@ -143,7 +154,7 @@ export default function Painel() {
   };
 
   const handleViewDetails = (req: Requisicao) => {
-    navigate(`/painel/${req.id}`);
+    setSelectedRequisicao(req);
   };
 
   const hasActiveFilters =
@@ -168,8 +179,8 @@ export default function Painel() {
   return (
     <div className="min-h-screen bg-[hsl(var(--surface-2))]">
 
-      <main className="page-shell py-8">
-        <div className="page-header !pt-0 !pb-6">
+      <main className="w-full min-w-0 px-6 py-5">
+        <div className="page-header !pt-0 !pb-4">
           <h1 className="page-title">{isReadOnly ? "Minhas requisições" : "Painel de requisições"}</h1>
           <p className="page-subtitle">
             {isReadOnly
@@ -187,15 +198,8 @@ export default function Painel() {
           </div>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-3 mb-8">
-          <StatsCard loading={isLoading} title="Total" value={stats.total} icon={FileText} />
-          <StatsCard loading={isLoading} title="Pendentes" value={stats.pendente} variant="warning" icon={Clock} />
-          <StatsCard loading={isLoading} title="Em Análise" value={stats.em_analise} variant="info" icon={TrendingUp} />
-          <StatsCard loading={isLoading} title="Aprovados" value={stats.aprovado} variant="success" icon={CheckCircle} />
-          <StatsCard loading={isLoading} title="Cotando" value={stats.cotando} variant="primary" icon={Package} />
-          <StatsCard loading={isLoading} title="Comprados" value={stats.comprado} variant="success" icon={ShoppingCart} />
-          <StatsCard loading={isLoading} title="Rejeitados" value={stats.rejeitado} variant="danger" icon={XCircle} />
-        </div>
+        {loadError && <div role="alert" className="mb-3 border border-destructive/20 rounded-lg bg-destructive/5 p-3 text-sm text-destructive">Não foi possível atualizar as requisições. {requisicoes.length ? 'Exibindo a última leitura disponível.' : 'Indicadores indisponíveis.'}</div>}
+        <OperationalIndicators requests={requisicoes} loading={isLoading || (loadError && requisicoes.length === 0)} />
 
         <Tabs defaultValue="requisicoes" className="space-y-5">
           <TabsList className="bg-[hsl(var(--surface-3))]/60 border border-[hsl(var(--border-subtle))] p-1 h-10 text-tertiary-fg">
@@ -221,6 +225,7 @@ export default function Painel() {
             <div className="surface-card overflow-hidden">
 
               <FiltersBar
+                columnControl={<ColumnSelector visible={columns.visible.map(c => c.id)} onToggle={columns.toggle} onReset={columns.reset} />}
                 filters={filters}
                 onFilterChange={updateFilter}
                 onReset={resetFilters}
@@ -239,7 +244,16 @@ export default function Painel() {
                 readOnly={isReadOnly}
               />
 
+              {!isReadOnly && <BatchActionsBar selectedItems={selection.selectedItems} selectedCount={selection.selectedCount} onClear={selection.clearSelection} onActionComplete={() => fetchRequisicoes(true)} />}
               <RequisicaoTable
+                visibleColumns={columns.visible.map(c => c.id)}
+                columnWidth={columns.width}
+                onResizeColumn={columns.resize}
+                isItemSelected={isReadOnly ? undefined : selection.isSelected}
+                onToggleItem={isReadOnly ? undefined : selection.toggleItem}
+                onToggleAll={isReadOnly ? undefined : selection.toggleAll}
+                allSelected={selection.allSelected}
+                someSelected={selection.someSelected}
                 requisicoes={paginatedItems}
                 isLoading={isLoading}
                 viewMode={viewMode}
@@ -269,6 +283,7 @@ export default function Painel() {
           )}
         </Tabs>
       </main>
+      <SidePanel requisicao={selectedCurrent} isOpen={!!selectedCurrent} onClose={() => setSelectedRequisicao(null)} onUpdate={() => fetchRequisicoes(true)} profileNome={profile?.nome} profileId={profile?.id} readOnly={isReadOnly} />
     </div>
   );
 }

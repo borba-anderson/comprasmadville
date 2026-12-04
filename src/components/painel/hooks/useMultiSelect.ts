@@ -17,7 +17,7 @@ export function useMultiSelect<T extends { id: string }>(items: T[]) {
 
   const toggleAll = useCallback(() => {
     setSelectedIds((prev) => {
-      if (prev.size === items.length && items.length > 0) {
+      if (items.length > 0 && items.every(item => prev.has(item.id))) {
         return new Set();
       }
       return new Set(items.map((item) => item.id));
@@ -39,13 +39,13 @@ export function useMultiSelect<T extends { id: string }>(items: T[]) {
     [items, selectedIds]
   );
 
-  const allSelected = items.length > 0 && selectedIds.size === items.length;
-  const someSelected = selectedIds.size > 0 && selectedIds.size < items.length;
+  const allSelected = items.length > 0 && items.every(item => selectedIds.has(item.id));
+  const someSelected = selectedItems.length > 0 && !allSelected;
 
   return {
     selectedIds,
     selectedItems,
-    selectedCount: selectedIds.size,
+    selectedCount: selectedItems.length,
     isSelected,
     toggleItem,
     toggleAll,
